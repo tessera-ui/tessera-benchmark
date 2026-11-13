@@ -1,0 +1,22 @@
+# Rust build output (runner and every adapter)
+**/target/
+
+# Compose / Gradle build and local caches
+/apps/compose/build/
+/apps/compose/.gradle/
+/apps/compose/.kotlin/
+
+# Local editor artifacts
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Published results; everything else under results/ is local scratch.
+/results/*
+!/results/2026-11-13/
+
+# Raw JSON and the generated summary are the published source data.
+/results/**/*.stdout.jsonl
+/results/**/*.stderr.log

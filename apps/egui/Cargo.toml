@@ -1,0 +1,13 @@
+[package]
+name = "benchmark-egui"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "wgpu"] }
+serde_json = "1"
+raw-window-handle = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

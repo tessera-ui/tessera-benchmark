@@ -1,0 +1,539 @@
+{
+  "schema_version": 3,
+  "framework": "egui",
+  "scenario": "idle",
+  "updated_cells": 0,
+  "window_physical_px": [
+    1280,
+    800
+  ],
+  "monitor": {
+    "device": "\\\\.\\DISPLAY1",
+    "monitor_rect_px": [
+      0,
+      0,
+      2560,
+      1600
+    ],
+    "dpi": 144,
+    "refresh_hz": 165
+  },
+  "duration_seconds": 8,
+  "warmup_seconds": 2,
+  "callback_fps": null,
+  "frame_time_p95_ms": null,
+  "frame_count": 0,
+  "average_process_tree_working_set_mib": 217.029107421875,
+  "peak_process_tree_working_set_mib": 217.07421875,
+  "average_process_tree_private_commit_mib": 443.47511962890627,
+  "peak_process_tree_private_commit_mib": 443.5234375,
+  "memory_samples": 99,
+  "memory_sample_interval_ms": 50,
+  "memory_trace": [
+    {
+      "since_ready_ms": 29,
+      "working_set_bytes": 227504128,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 109,
+      "working_set_bytes": 227504128,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 191,
+      "working_set_bytes": 227504128,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 273,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 359,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 445,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 533,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 614,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 699,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 786,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 860,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 938,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1017,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1098,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1177,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1254,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1331,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1411,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1488,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1566,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1643,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1720,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1798,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1874,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 1954,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 2036,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 2114,
+      "working_set_bytes": 227438592,
+      "private_commit_bytes": 464883712
+    },
+    {
+      "since_ready_ms": 2199,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2287,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2374,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2459,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2542,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2628,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2714,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2797,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2881,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 2964,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3046,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3128,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3212,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3295,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3379,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3464,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3543,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3620,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3697,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3773,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3847,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 3923,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4000,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4079,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4155,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4238,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4324,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4401,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4480,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4558,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4637,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4713,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4788,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4868,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 4945,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5025,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5108,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5191,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5277,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5358,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5441,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5530,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5618,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5705,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5791,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5877,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 5960,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6041,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6124,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6203,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6283,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6362,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6440,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6524,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6605,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6688,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6774,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6856,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 6935,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7013,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7090,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7166,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7243,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7322,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7398,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7476,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7556,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7633,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7713,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7790,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7869,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    },
+    {
+      "since_ready_ms": 7947,
+      "working_set_bytes": 227618816,
+      "private_commit_bytes": 465068032
+    }
+  ],
+  "app_metrics": {
+    "adapter": "eframe-wgpu",
+    "list_items": 0,
+    "rendered_cells": 0,
+    "window_physical_px": [
+      1280,
+      800
+    ]
+  },
+  "started_unix_ms": 1794235668879
+}

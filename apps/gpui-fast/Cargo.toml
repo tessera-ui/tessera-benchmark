@@ -1,0 +1,10 @@
+[package]
+name = "benchmark-gpui-fast"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gpui = { package = "gpui-fast", version = "=0.1.13" }
+gpui_platform = { package = "gpui-fast-platform", version = "=0.1.13" }
+serde_json = "1"

@@ -1,0 +1,12 @@
+[package]
+name = "benchmark-tessera"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tessera-ui = { git = "https://github.com/tessera-ui/tessera", rev = "efbdd623abffa594e0d949861c5508c7572e1234" }
+tessera-components = { git = "https://github.com/tessera-ui/tessera", rev = "efbdd623abffa594e0d949861c5508c7572e1234" }
+tessera-foundation = { git = "https://github.com/tessera-ui/tessera", rev = "efbdd623abffa594e0d949861c5508c7572e1234" }
+tessera-platform = { git = "https://github.com/tessera-ui/tessera", rev = "efbdd623abffa594e0d949861c5508c7572e1234" }
+serde_json = "1"
