@@ -1,0 +1,14 @@
+[package]
+name = "bench-nsh"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bench-common = { path = "../../crates/bench-common" }
+clap = { version = "4", features = ["derive"] }
+nsh-core = "=0.4.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

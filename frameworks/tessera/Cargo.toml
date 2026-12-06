@@ -1,0 +1,16 @@
+[package]
+name = "bench-tessera"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bench-common = { path = "../../crates/bench-common" }
+clap = { version = "4", features = ["derive"] }
+tessera-components = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph" }
+tessera-foundation = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph" }
+tessera-ui = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph", features = ["testing"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

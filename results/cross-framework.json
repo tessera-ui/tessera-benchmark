@@ -1,0 +1,318 @@
+{
+  "os": "linux",
+  "arch": "x86_64",
+  "viewport": [
+    1280,
+    800
+  ],
+  "warmup_frames": 60,
+  "samples": 15,
+  "frames_per_sample": 60,
+  "frameworks": [
+    {
+      "framework": "tessera",
+      "version": "4.0.0@d5d818e9",
+      "stage_scope": "build + layout + text + draw/RenderGraph (no GPU)",
+      "text_shaping": "real (cosmic-text/harfrust)",
+      "os": "linux",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 15,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 900,
+          "median_us": 165.2467,
+          "p95_us": 169.46596666666665,
+          "min_us": 163.37898333333334,
+          "max_us": 175.5725833333333,
+          "allocs_per_frame": 794.6022222222222,
+          "alloc_kib_per_frame": 175.67404188368056,
+          "live_heap_kib": 1796.0517578125
+        },
+        {
+          "scenario": "dense_layout",
+          "measured_frames": 900,
+          "median_us": 1609.6585166666669,
+          "p95_us": 1631.9033333333334,
+          "min_us": 1352.1288666666665,
+          "max_us": 1670.3472833333333,
+          "allocs_per_frame": 4072.84,
+          "alloc_kib_per_frame": 893.4930902777778,
+          "live_heap_kib": 7427.5263671875
+        },
+        {
+          "scenario": "dense_boxes",
+          "measured_frames": 900,
+          "median_us": 473.8489333333334,
+          "p95_us": 486.7041,
+          "min_us": 464.1218166666667,
+          "max_us": 488.2665833333333,
+          "allocs_per_frame": 1971.1166666666663,
+          "alloc_kib_per_frame": 480.08046875,
+          "live_heap_kib": 1234.197265625
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 900,
+          "median_us": 1.0381833333333337,
+          "p95_us": 1.1398666666666668,
+          "min_us": 1.0258166666666668,
+          "max_us": 1.14575,
+          "allocs_per_frame": 4.016666666666667,
+          "alloc_kib_per_frame": 0.2765625,
+          "live_heap_kib": 62.791015625
+        }
+      ]
+    },
+    {
+      "framework": "gpui",
+      "version": "0.3.11 (gpui-pre)",
+      "stage_scope": "render + Taffy layout + prepaint + paint/Scene (no GPU)",
+      "text_shaping": "stub (NoopTextSystem in TestAppContext)",
+      "os": "linux",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 15,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 900,
+          "median_us": 170.78941666666665,
+          "p95_us": 172.47221666666664,
+          "min_us": 166.25206666666665,
+          "max_us": 180.50281666666663,
+          "allocs_per_frame": 527.85,
+          "alloc_kib_per_frame": 327.590625,
+          "live_heap_kib": 2583.9326171875
+        },
+        {
+          "scenario": "dense_layout",
+          "measured_frames": 900,
+          "median_us": 1804.4261666666669,
+          "p95_us": 1881.0928833333337,
+          "min_us": 1765.1733333333334,
+          "max_us": 1986.1429333333333,
+          "allocs_per_frame": 4533.0,
+          "alloc_kib_per_frame": 3914.59375,
+          "live_heap_kib": 4704.4951171875
+        },
+        {
+          "scenario": "dense_boxes",
+          "measured_frames": 900,
+          "median_us": 550.6833166666668,
+          "p95_us": 559.79195,
+          "min_us": 543.3067333333333,
+          "max_us": 562.3407833333333,
+          "allocs_per_frame": 1093.0,
+          "alloc_kib_per_frame": 910.40625,
+          "live_heap_kib": 3226.7099609375
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 900,
+          "median_us": 0.03763333333333333,
+          "p95_us": 0.03783333333333334,
+          "min_us": 0.0376,
+          "max_us": 0.03788333333333334,
+          "allocs_per_frame": 0.0,
+          "alloc_kib_per_frame": 0.0,
+          "live_heap_kib": 2196.9208984375
+        }
+      ]
+    },
+    {
+      "framework": "gpui-fast",
+      "version": "0.1.13",
+      "stage_scope": "render + Taffy layout + prepaint + paint/Scene (no GPU)",
+      "text_shaping": "stub (NoopTextSystem in TestAppContext)",
+      "os": "linux",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 15,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 900,
+          "median_us": 44.031283333333334,
+          "p95_us": 52.89458333333333,
+          "min_us": 38.781416666666665,
+          "max_us": 54.34406666666667,
+          "allocs_per_frame": 107.51333333333334,
+          "alloc_kib_per_frame": 52.178745659722225,
+          "live_heap_kib": 4548.3623046875
+        },
+        {
+          "scenario": "dense_layout",
+          "measured_frames": 900,
+          "median_us": 441.3011166666667,
+          "p95_us": 453.1475833333334,
+          "min_us": 419.4730666666666,
+          "max_us": 457.98438333333337,
+          "allocs_per_frame": 1221.0266666666666,
+          "alloc_kib_per_frame": 356.4257204861111,
+          "live_heap_kib": 6966.6767578125
+        },
+        {
+          "scenario": "dense_boxes",
+          "measured_frames": 900,
+          "median_us": 229.56143333333333,
+          "p95_us": 232.3755,
+          "min_us": 227.94415,
+          "max_us": 234.6161,
+          "allocs_per_frame": 445.0,
+          "alloc_kib_per_frame": 262.5546875,
+          "live_heap_kib": 3620.0380859375
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 900,
+          "median_us": 0.03813333333333333,
+          "p95_us": 0.03826666666666667,
+          "min_us": 0.038099999999999995,
+          "max_us": 0.03848333333333333,
+          "allocs_per_frame": 0.0,
+          "alloc_kib_per_frame": 0.0,
+          "live_heap_kib": 2577.6904296875
+        }
+      ]
+    },
+    {
+      "framework": "egui",
+      "version": "0.37.0",
+      "stage_scope": "build + layout + text + tessellate (no GPU)",
+      "text_shaping": "real (epaint/harfrust)",
+      "os": "linux",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 15,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 900,
+          "median_us": 53.54041666666667,
+          "p95_us": 53.897216666666665,
+          "min_us": 53.469633333333334,
+          "max_us": 54.092933333333335,
+          "allocs_per_frame": 267.1222222222222,
+          "alloc_kib_per_frame": 190.34778645833333,
+          "live_heap_kib": 568.66015625
+        },
+        {
+          "scenario": "dense_layout",
+          "measured_frames": 900,
+          "median_us": 694.0989333333333,
+          "p95_us": 696.5046333333333,
+          "min_us": 653.5729833333334,
+          "max_us": 696.5674166666666,
+          "allocs_per_frame": 1610.0877777777778,
+          "alloc_kib_per_frame": 1425.5527625868056,
+          "live_heap_kib": 1105.5859375
+        },
+        {
+          "scenario": "dense_boxes",
+          "measured_frames": 900,
+          "median_us": 175.52621666666667,
+          "p95_us": 176.03123333333332,
+          "min_us": 173.23534999999998,
+          "max_us": 176.09634999999997,
+          "allocs_per_frame": 261.0,
+          "alloc_kib_per_frame": 244.513671875,
+          "live_heap_kib": 630.97265625
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 900,
+          "median_us": 3.8745333333333334,
+          "p95_us": 4.0735166666666665,
+          "min_us": 3.800483333333333,
+          "max_us": 4.079316666666666,
+          "allocs_per_frame": 26.0,
+          "alloc_kib_per_frame": 10.021484375,
+          "live_heap_kib": 287.30078125
+        }
+      ]
+    },
+    {
+      "framework": "nsh",
+      "version": "0.4.0",
+      "stage_scope": "reactive graph + shadow tree + Taffy layout + MountBatch (no GPU)",
+      "text_shaping": "stub (StubTextEngine in headless nsh-core)",
+      "os": "linux",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 15,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 900,
+          "median_us": 19.9977,
+          "p95_us": 21.39305,
+          "min_us": 16.14613333333333,
+          "max_us": 21.816133333333333,
+          "allocs_per_frame": 3.4322222222222223,
+          "alloc_kib_per_frame": 1.608967013888889,
+          "live_heap_kib": 2218.021484375
+        },
+        {
+          "scenario": "dense_layout",
+          "measured_frames": 900,
+          "median_us": 28.63385,
+          "p95_us": 29.543733333333332,
+          "min_us": 28.3877,
+          "max_us": 29.585383333333333,
+          "allocs_per_frame": 432.0188888888889,
+          "alloc_kib_per_frame": 40.66782986111111,
+          "live_heap_kib": 3629.857421875
+        },
+        {
+          "scenario": "dense_boxes",
+          "measured_frames": 900,
+          "median_us": 105.45593333333332,
+          "p95_us": 141.11436666666668,
+          "min_us": 104.0614,
+          "max_us": 141.39466666666667,
+          "allocs_per_frame": 1050.1222222222225,
+          "alloc_kib_per_frame": 257.4062847222222,
+          "live_heap_kib": 8426.271484375
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 900,
+          "median_us": 0.0483,
+          "p95_us": 0.0488,
+          "min_us": 0.0481,
+          "max_us": 0.050083333333333334,
+          "allocs_per_frame": 0.0,
+          "alloc_kib_per_frame": 0.0,
+          "live_heap_kib": 655.205078125
+        }
+      ]
+    }
+  ]
+}

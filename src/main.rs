@@ -1,30 +1,67 @@
-//! Cross-platform, pure-CPU headless benchmark runner for Tessera UI.
+//! Cross-platform, pure-CPU headless benchmark orchestrator.
 //!
-//! Primary metric: median CPU frame time (`us/frame`) measured via
-//! `tessera_ui::testing::UiTest` on a deterministic 60 Hz virtual clock,
-//! with zero GPU driver or VSync interference.
+//! Builds and executes each framework adapter in `--release` under identical
+//! workloads (Stage 1 + Stage 2, zero GPU/VSync, shared `CountingAllocator`),
+//! reporting one primary metric (`median us/frame`) alongside driver-free
+//! Rust heap diagnostics.
 
-mod allocator;
-mod scenarios;
-
-use std::{fs, path::PathBuf};
-
-use clap::Parser;
-use serde::{Deserialize, Serialize};
-
-use crate::{
-    allocator::CountingAllocator,
-    scenarios::{RunConfig, Scenario, ScenarioResult, run_scenario},
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
 };
 
-#[global_allocator]
-static ALLOCATOR: CountingAllocator = CountingAllocator;
+use bench_common::{DEFAULT_HEIGHT, DEFAULT_WIDTH, FrameworkReport, Scenario};
+use clap::{Parser, ValueEnum};
+use serde::{Deserialize, Serialize};
 
-/// Cross-platform, pure-CPU headless benchmark suite for Tessera UI.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+enum Framework {
+    Tessera,
+    Gpui,
+    GpuiFast,
+    Egui,
+    Nsh,
+}
+
+impl Framework {
+    const ALL: [Self; 5] = [
+        Self::Tessera,
+        Self::Gpui,
+        Self::GpuiFast,
+        Self::Egui,
+        Self::Nsh,
+    ];
+
+    const fn dir_name(self) -> &'static str {
+        match self {
+            Self::Tessera => "tessera",
+            Self::Gpui => "gpui",
+            Self::GpuiFast => "gpui-fast",
+            Self::Egui => "egui",
+            Self::Nsh => "nsh",
+        }
+    }
+
+    const fn bin_name(self) -> &'static str {
+        match self {
+            Self::Tessera => "bench-tessera",
+            Self::Gpui => "bench-gpui",
+            Self::GpuiFast => "bench-gpui-fast",
+            Self::Egui => "bench-egui",
+            Self::Nsh => "bench-nsh",
+        }
+    }
+}
+
 #[derive(Debug, Parser)]
 #[command(name = "tessera-benchmark", about)]
 struct Cli {
-    /// Scenarios to run (defaults to all scenarios).
+    /// Frameworks to run (defaults to all 5).
+    #[arg(long = "framework", value_enum)]
+    frameworks: Vec<Framework>,
+
+    /// Scenarios to run (defaults to all 4).
     #[arg(long = "scenario", value_enum)]
     scenarios: Vec<Scenario>,
 
@@ -41,84 +78,72 @@ struct Cli {
     frames_per_sample: u32,
 
     /// Virtual viewport width in physical pixels.
-    #[arg(long, default_value_t = 1280)]
+    #[arg(long, default_value_t = DEFAULT_WIDTH)]
     width: u32,
 
     /// Virtual viewport height in physical pixels.
-    #[arg(long, default_value_t = 800)]
+    #[arg(long, default_value_t = DEFAULT_HEIGHT)]
     height: u32,
 
-    /// Optional label stored in the JSON report (e.g. git commit or branch).
+    /// Skip `cargo build --release` when binaries are already built.
     #[arg(long)]
-    label: Option<String>,
+    skip_build: bool,
 
-    /// Optional path to write the machine-readable JSON report.
+    /// Optional path to write the combined JSON report.
     #[arg(long)]
     json: Option<PathBuf>,
-
-    /// Optional path to a baseline JSON report for before/after comparison.
-    #[arg(long)]
-    compare: Option<PathBuf>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-struct BenchmarkReport {
-    label: Option<String>,
+struct SuiteReport {
     os: String,
     arch: String,
     viewport: [u32; 2],
     warmup_frames: u32,
     samples: usize,
     frames_per_sample: u32,
-    results: Vec<ScenarioResult>,
+    frameworks: Vec<FrameworkReport>,
 }
 
 fn main() {
     let cli = Cli::parse();
-    let selected = if cli.scenarios.is_empty() {
+    let frameworks = if cli.frameworks.is_empty() {
+        Framework::ALL.to_vec()
+    } else {
+        cli.frameworks.clone()
+    };
+    let scenarios = if cli.scenarios.is_empty() {
         Scenario::ALL.to_vec()
     } else {
         cli.scenarios.clone()
     };
 
-    let config = RunConfig {
-        viewport: (cli.width, cli.height),
-        warmup_frames: cli.warmup_frames,
-        samples: cli.samples.max(1),
-        frames_per_sample: cli.frames_per_sample.max(1),
-    };
+    let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let target_dir = repo_root.join("target");
 
-    let mut results = Vec::with_capacity(selected.len());
-    for scenario in selected {
-        results.push(run_scenario(scenario, config));
+    let mut reports = Vec::with_capacity(frameworks.len());
+    for fw in frameworks {
+        let fw_dir = repo_root.join("frameworks").join(fw.dir_name());
+        if !cli.skip_build {
+            eprintln!("==> Building {} (--release)...", fw.dir_name());
+            build_framework(&fw_dir, &target_dir);
+        }
+        eprintln!("==> Running {}...", fw.dir_name());
+        let report = run_framework(fw, &target_dir, &cli, &scenarios);
+        reports.push(report);
     }
 
-    let report = BenchmarkReport {
-        label: cli.label,
+    let suite = SuiteReport {
         os: std::env::consts::OS.to_owned(),
         arch: std::env::consts::ARCH.to_owned(),
         viewport: [cli.width, cli.height],
-        warmup_frames: config.warmup_frames,
-        samples: config.samples,
-        frames_per_sample: config.frames_per_sample,
-        results,
+        warmup_frames: cli.warmup_frames,
+        samples: cli.samples.max(1),
+        frames_per_sample: cli.frames_per_sample.max(1),
+        frameworks: reports,
     };
 
-    print_table(&report);
-
-    if let Some(baseline_path) = &cli.compare {
-        let raw = fs::read_to_string(baseline_path).unwrap_or_else(|err| {
-            panic!("failed to read baseline {}: {err}", baseline_path.display())
-        });
-        let baseline: BenchmarkReport = serde_json::from_str(&raw).unwrap_or_else(|err| {
-            panic!(
-                "failed to parse baseline {}: {err}",
-                baseline_path.display()
-            )
-        });
-        println!();
-        print_comparison(&baseline, &report);
-    }
+    print_suite_tables(&suite, &scenarios);
 
     if let Some(json_path) = &cli.json {
         if let Some(parent) = json_path.parent()
@@ -126,75 +151,113 @@ fn main() {
         {
             fs::create_dir_all(parent).expect("failed to create JSON output directory");
         }
-        let body = serde_json::to_string_pretty(&report).expect("failed to serialize JSON report");
+        let body = serde_json::to_string_pretty(&suite).expect("failed to serialize SuiteReport");
         fs::write(json_path, body)
             .unwrap_or_else(|err| panic!("failed to write {}: {err}", json_path.display()));
-        println!("\nWrote JSON report to {}", json_path.display());
+        println!("\nWrote combined JSON report to {}", json_path.display());
     }
 }
 
-fn print_table(report: &BenchmarkReport) {
-    let header_label = report
-        .label
-        .as_deref()
-        .map(|l| format!(" [{l}]"))
-        .unwrap_or_default();
-    println!(
-        "Tessera CPU Headless Benchmark{header_label} ({}/{}, {}x{}, {} samples x {} frames)",
-        report.os,
-        report.arch,
-        report.viewport[0],
-        report.viewport[1],
-        report.samples,
-        report.frames_per_sample
+fn build_framework(fw_dir: &Path, target_dir: &Path) {
+    let status = Command::new("cargo")
+        .arg("build")
+        .arg("--release")
+        .current_dir(fw_dir)
+        .env("CARGO_TARGET_DIR", target_dir)
+        .status()
+        .expect("failed to spawn cargo build");
+    assert!(
+        status.success(),
+        "cargo build --release failed in {}",
+        fw_dir.display()
     );
-    println!(
-        "{:<16} {:>12} {:>12} {:>12} {:>14} {:>14}",
-        "Scenario", "Median us/f", "p95 us/f", "Allocs/f", "Alloc KiB/f", "Live Heap KiB"
+}
+
+fn run_framework(
+    fw: Framework,
+    target_dir: &Path,
+    cli: &Cli,
+    scenarios: &[Scenario],
+) -> FrameworkReport {
+    let exe_name = if cfg!(windows) {
+        format!("{}.exe", fw.bin_name())
+    } else {
+        fw.bin_name().to_owned()
+    };
+    let bin = target_dir.join("release").join(exe_name);
+    let mut cmd = Command::new(&bin);
+    cmd.arg("--warmup-frames")
+        .arg(cli.warmup_frames.to_string())
+        .arg("--samples")
+        .arg(cli.samples.max(1).to_string())
+        .arg("--frames-per-sample")
+        .arg(cli.frames_per_sample.max(1).to_string())
+        .arg("--width")
+        .arg(cli.width.to_string())
+        .arg("--height")
+        .arg(cli.height.to_string());
+    for scenario in scenarios {
+        cmd.arg("--scenario").arg(scenario.id().replace('_', "-"));
+    }
+
+    let output = cmd
+        .output()
+        .unwrap_or_else(|err| panic!("failed to run {}: {err}", bin.display()));
+    assert!(
+        output.status.success(),
+        "{} failed:\n{}",
+        bin.display(),
+        String::from_utf8_lossy(&output.stderr)
     );
-    println!("{}", "-".repeat(86));
-    for r in &report.results {
+    let stdout = String::from_utf8(output.stdout).expect("adapter stdout was not valid UTF-8");
+    let json_line = stdout
+        .lines()
+        .rev()
+        .find(|line| line.trim_start().starts_with('{'))
+        .unwrap_or_else(|| panic!("no JSON output from {}:\n{stdout}", bin.display()));
+    serde_json::from_str(json_line)
+        .unwrap_or_else(|err| panic!("invalid JSON from {}: {err}\n{json_line}", bin.display()))
+}
+
+fn print_suite_tables(suite: &SuiteReport, scenarios: &[Scenario]) {
+    println!(
+        "\nCross-Framework Pure-CPU Headless Benchmark ({}/{}, {}x{}, {} samples x {} frames)",
+        suite.os,
+        suite.arch,
+        suite.viewport[0],
+        suite.viewport[1],
+        suite.samples,
+        suite.frames_per_sample
+    );
+    println!("Primary metric: Median us/frame (Stage 1 + Stage 2 on CPU, no GPU/VSync)\n");
+
+    println!("Framework Metadata:");
+    for fw in &suite.frameworks {
         println!(
-            "{:<16} {:>12.2} {:>12.2} {:>12.1} {:>14.2} {:>14.1}",
-            r.scenario.id(),
-            r.median_us,
-            r.p95_us,
-            r.allocs_per_frame,
-            r.alloc_kib_per_frame,
-            r.live_heap_kib,
+            "  - {:<10} {:<18} | text: {:<38} | scope: {}",
+            fw.framework, fw.version, fw.text_shaping, fw.stage_scope
         );
     }
-}
 
-fn print_comparison(baseline: &BenchmarkReport, current: &BenchmarkReport) {
-    let base_name = baseline.label.as_deref().unwrap_or("baseline");
-    let curr_name = current.label.as_deref().unwrap_or("current");
-    println!("Comparison: {base_name} -> {curr_name} (primary metric: median us/frame)");
-    println!(
-        "{:<16} {:>12} {:>12} {:>10} {:>12} {:>12}",
-        "Scenario", "Base us/f", "Curr us/f", "Speedup", "Base alloc/f", "Curr alloc/f"
-    );
-    println!("{}", "-".repeat(80));
-    for curr in &current.results {
-        if let Some(base) = baseline
-            .results
-            .iter()
-            .find(|b| b.scenario == curr.scenario)
-        {
-            let speedup = if curr.median_us > 0.0 {
-                base.median_us / curr.median_us
-            } else {
-                0.0
-            };
-            println!(
-                "{:<16} {:>12.2} {:>12.2} {:>9.2}x {:>12.1} {:>12.1}",
-                curr.scenario.id(),
-                base.median_us,
-                curr.median_us,
-                speedup,
-                base.allocs_per_frame,
-                curr.allocs_per_frame,
-            );
+    for &scenario in scenarios {
+        println!("\n=== {} ===", scenario.id());
+        println!(
+            "{:<12} {:>12} {:>12} {:>12} {:>14} {:>14}",
+            "Framework", "Median us/f", "p95 us/f", "Allocs/f", "Alloc KiB/f", "Live Heap KiB"
+        );
+        println!("{}", "-".repeat(82));
+        for fw in &suite.frameworks {
+            if let Some(r) = fw.results.iter().find(|r| r.scenario == scenario) {
+                println!(
+                    "{:<12} {:>12.2} {:>12.2} {:>12.1} {:>14.2} {:>14.1}",
+                    fw.framework,
+                    r.median_us,
+                    r.p95_us,
+                    r.allocs_per_frame,
+                    r.alloc_kib_per_frame,
+                    r.live_heap_kib,
+                );
+            }
         }
     }
 }

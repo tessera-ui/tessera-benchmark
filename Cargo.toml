@@ -1,18 +1,12 @@
 [package]
 name = "tessera-benchmark"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 publish = false
-description = "Cross-platform, pure-CPU headless benchmark suite for Tessera UI"
+description = "Cross-platform, pure-CPU Stage 1+2 headless benchmark suite across Rust UI frameworks"
 
 [dependencies]
+bench-common = { path = "crates/bench-common" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tessera-components = { git = "https://github.com/tessera-ui/tessera", rev = "124e931379dc24d50f3e18eab3ecd8a3b697daeb" }
-tessera-foundation = { git = "https://github.com/tessera-ui/tessera", rev = "124e931379dc24d50f3e18eab3ecd8a3b697daeb" }
-tessera-ui = { git = "https://github.com/tessera-ui/tessera", rev = "124e931379dc24d50f3e18eab3ecd8a3b697daeb", features = ["testing"] }
-
-[profile.release]
-lto = "thin"
-codegen-units = 1
