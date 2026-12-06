@@ -1,15 +1,12 @@
 [package]
 name = "tessera-benchmark"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 publish = false
+description = "Cross-platform, pure-CPU Stage 1+2 headless benchmark suite across Rust UI frameworks"
 
 [dependencies]
-anyhow = "1"
+bench-common = { path = "crates/bench-common" }
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sysinfo = "0.39"
-
-[target.'cfg(windows)'.dependencies]
-windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_ProcessStatus", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging"] }
