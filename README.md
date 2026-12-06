@@ -1,70 +1,55 @@
-# Desktop UI benchmark
+# Tessera Benchmark
 
-Six desktop UI frameworks run the same two workloads on Windows: a 6,000-row list that scrolls continuously, and a blank window doing nothing. A Rust harness launches each app, checks its window really is 1280 × 800 physical pixels, and records frame callback intervals and process memory.
+Cross-platform, pure-CPU headless benchmark suite for [Tessera UI](https://github.com/tessera-ui/tessera).
 
-The frameworks are Tessera, GPUI, GPUI Fast, NSH, egui (eframe), and Compose Desktop.
+## Design
 
-## Results
+- **Single primary metric**: median CPU frame time (`us/frame`), driven through `tessera_ui::testing::UiTest` on a fixed 60 Hz virtual clock.
+- **No VSync cap, no GPU driver noise**: runs entirely on the CPU without opening a window or initializing a GPU backend, so results are deterministic across Linux, macOS, and Windows.
+- **Driver-free heap diagnostics**: installs a lock-free counting `#[global_allocator]` wrapping `std::alloc::System` to measure per-frame Rust heap allocations (`allocs/frame`, `alloc KiB/frame`) and steady-state `live heap KiB` without OS shared-page or GPU driver memory pollution.
 
-| Framework | Scroll FPS | Scroll p95 (ms) | Scroll private commit (MiB) | Idle private commit (MiB) |
-|---|---:|---:|---:|---:|
-| Tessera | 164.79 | 6.745 | 203.8 | 194.9 |
-| GPUI | 160.62 | 6.802 | 93.1 | 87.4 |
-| GPUI Fast | 160.02 | 6.886 | 96.7 | 89.1 |
-| NSH | 159.36 | 8.239 | 64.8 | 54.9 |
-| egui | 156.13 | 8.919 | 447.2 | 443.5 |
-| Compose | 133.50 | 13.289 | 655.4 | 566.3 |
+## Scenarios
 
-Working set, peaks, and frame counts are in [RESULTS.md](results/2026-11-13/RESULTS.md) and [summary.csv](results/2026-11-13/summary.csv). Each JSON file in [results/2026-11-13](results/2026-11-13/) has the raw memory trace for its run.
+| Scenario | Workload | Primary hot paths exercised |
+| --- | --- | --- |
+| `scroll_list` | 6,000-row `lazy_column` scrolling at 72 px/s (`1280x800`, 24 px rows) | Virtualized list slot planning, incremental rebuilds, text layout |
+| `staggered_grid` | 2,000-item 3-column `lazy_vertical_staggered_grid` with variable-height cards | Staggered grid cache, pointer scroll physics, nested `surface` + `column` |
+| `dense_layout` | 96-card (`12x8`) nested dashboard with 1 row (8 cards) updated per frame | Deep component tree build, dirty layout propagation, flex layout |
+| `text_editing` | 32-line `text_input` document mutated every frame | Text editor buffer updates, shaping, line layout |
+| `idle` | Static full-screen `spacer` with zero mutations | No-op frame floor and replay fast path |
 
-What the numbers support:
+## Usage
 
-- **Scroll is capped by the display.** The monitor runs at 165 Hz, and five of the six frameworks land within 9 FPS of that. Their order is not meaningful. Compose is the only one clearly below the cap.
-- **Memory differs a lot.** NSH, GPUI, and GPUI Fast stay under 100 MiB of private commit. Tessera sits around 200 MiB, egui around 450 MiB, and Compose (a JVM) above 550 MiB.
-- **The tables use private commit rather than working set.** Working set moves with Windows trimming. GPUI's scroll run reports 15 MiB of working set against 59 MiB when idle.
+Run all scenarios in release mode:
 
-## What is measured
-
-- **Scroll:** a virtualized list of 6,000 rows, each 24 physical pixels tall, scrolled at about 72 physical pixels per second.
-- **Idle:** a white window with no continuous updates. Frame rate isn't reported for idle. GPUI, GPUI Fast, and Tessera stop requesting frames when idle, so the harness ends those runs after the observation window. Their JSON is marked `idle_stopped_by_harness: true`.
-- **Timing:** two seconds of warmup, then eight seconds of observation.
-- **Metrics:** scroll FPS is the reciprocal of the mean callback interval, and p95 is the nearest-rank 95th-percentile interval. Memory covers the whole process tree, sampled every 50 ms during observation and time-weighted.
-
-Each adapter drives frames with its framework's own mechanism, for example `with_frame_time` in Tessera, `on_next_frame` in GPUI, and `withFrameNanos` in Compose. Callback FPS shows how often the framework produced a frame. It is not a count of frames the display presented.
-
-## Caveats
-
-- Every number comes from a single run. On a busy machine, the same binary has varied by up to about 25% between runs, so treat small gaps as noise.
-- Tessera was measured on November 13, 2026. The other frameworks were measured on November 9 on the same machine, and their scroll and idle code has not changed since.
-- Tested on one machine only: Windows 11 (build 28000), NVIDIA GeForce RTX 4060 Laptop GPU, and a 2560 × 1600 monitor at 144 DPI and 165 Hz.
-
-## Versions
-
-Tessera commit [`efbdd623`](https://github.com/tessera-ui/tessera/commit/efbdd623abffa594e0d949861c5508c7572e1234), pinned as a git dependency in `apps/tessera/Cargo.toml`. GPUI 0.2.2, GPUI Fast 0.1.13, NSH 0.4.0, eframe 0.37.0, Compose Desktop 1.12.2.
-
-## Reproduce
-
-You need Windows, Rust 1.98.1, JDK 21, and Gradle 9.4.1. The GPUI build also needs the Windows SDK's `fxc.exe`.
-
-```powershell
-cargo build --release --locked
-foreach ($app in 'gpui', 'gpui-fast', 'nsh', 'egui', 'tessera', 'compose-launcher') {
-  cargo build --release --locked --manifest-path "apps/$app/Cargo.toml"
-}
-gradle -p apps/compose installDist --no-daemon   # with JAVA_HOME pointing at JDK 21
+```bash
+cargo run --release
 ```
 
-Then run both scenarios for every framework:
+Run a single scenario or customize sampling:
 
-```powershell
-& .\target\release\tessera-benchmark.exe suite `
-  --adapter gpui=apps/gpui/target/release/benchmark-gpui.exe `
-  --adapter gpui-fast=apps/gpui-fast/target/release/benchmark-gpui-fast.exe `
-  --adapter nsh=apps/nsh/target/release/benchmark-nsh.exe `
-  --adapter egui=apps/egui/target/release/benchmark-egui.exe `
-  --adapter tessera=apps/tessera/target/release/benchmark-tessera.exe `
-  --adapter compose=apps/compose-launcher/target/release/benchmark-compose-launcher.exe `
-  --warmup-seconds 2 --duration-seconds 8 --output-dir results/my-run
+```bash
+cargo run --release -- --scenario scroll-list --warmup-frames 60 --samples 20 --frames-per-sample 60
 ```
 
-The output directory must be empty. Pass a single `--adapter` to measure one framework. `run` measures a single framework and scenario. `summarize --input-dir DIR --output-dir DIR` rebuilds the CSV and Markdown tables from existing JSON without launching anything.
+Save a JSON baseline and compare another Tessera revision against it:
+
+```bash
+cargo run --release -- --label before --json results/before.json
+# switch Tessera revision in Cargo.toml
+cargo run --release -- --label after --json results/after.json --compare results/before.json
+```
+
+## Latest Results (`pre-perf@d3d8c7c2` -> `main@124e9313`)
+
+Measured on `linux/x86_64`, `1280x800`, 60 warmup frames, 15 samples x 60 frames (900 measured frames per scenario):
+
+| Scenario | Base Median (`us/f`) | Main Median (`us/f`) | Speedup | Base Allocs/f | Main Allocs/f | Main Alloc KiB/f | Main Live Heap (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `scroll_list` | 131.80 | 122.23 | 1.08x | 743.8 | 596.0 | 137.71 | 1752.0 |
+| `staggered_grid` | 188.93 | 189.37 | 1.00x | 599.1 | 535.7 | 133.73 | 2487.8 |
+| `dense_layout` | 1150.80 | 1164.95 | 0.99x | 3915.8 | 3854.8 | 600.34 | 6937.3 |
+| `text_editing` | 882.48 | 790.62 | 1.12x | 1966.0 | 1419.0 | 615.80 | 1847.5 |
+| `idle` | 0.80 | 0.84 | 0.95x | 3.0 | 5.0 | 0.35 | 62.5 |
+
+Raw JSON reports are stored in `results/baseline-d3d8c7c2.json` and `results/main-124e9313.json`.

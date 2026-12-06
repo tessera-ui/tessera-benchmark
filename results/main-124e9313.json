@@ -1,0 +1,74 @@
+{
+  "label": "main@124e9313",
+  "os": "linux",
+  "arch": "x86_64",
+  "viewport": [
+    1280,
+    800
+  ],
+  "warmup_frames": 60,
+  "samples": 15,
+  "frames_per_sample": 60,
+  "results": [
+    {
+      "scenario": "scroll_list",
+      "description": "6,000-row lazy_column scrolling at 72 px/s",
+      "measured_frames": 900,
+      "median_us": 122.22866666666667,
+      "p95_us": 130.27056666666667,
+      "min_us": 119.1259,
+      "max_us": 134.43438333333333,
+      "allocs_per_frame": 595.9555555555555,
+      "alloc_kib_per_frame": 137.7137163628472,
+      "live_heap_kib": 1752.0283203125
+    },
+    {
+      "scenario": "staggered_grid",
+      "description": "2,000-item 3-col lazy_vertical_staggered_grid scrolling",
+      "measured_frames": 900,
+      "median_us": 189.36966666666666,
+      "p95_us": 205.04498333333333,
+      "min_us": 180.1236833333333,
+      "max_us": 210.97368333333333,
+      "allocs_per_frame": 535.7422222222223,
+      "alloc_kib_per_frame": 133.73431206597223,
+      "live_heap_kib": 2487.8466796875
+    },
+    {
+      "scenario": "dense_layout",
+      "description": "96-card (12x8) dashboard, 8 cards updated/frame",
+      "measured_frames": 900,
+      "median_us": 1164.95115,
+      "p95_us": 1240.15955,
+      "min_us": 1126.1942333333332,
+      "max_us": 1255.8787333333335,
+      "allocs_per_frame": 3854.84,
+      "alloc_kib_per_frame": 600.3407465277778,
+      "live_heap_kib": 6937.345703125
+    },
+    {
+      "scenario": "text_editing",
+      "description": "32-line text_input mutated every frame",
+      "measured_frames": 900,
+      "median_us": 790.6215666666666,
+      "p95_us": 796.9565333333334,
+      "min_us": 776.6096333333334,
+      "max_us": 797.3878833333333,
+      "allocs_per_frame": 1419.05,
+      "alloc_kib_per_frame": 615.8039225260417,
+      "live_heap_kib": 1847.4580078125
+    },
+    {
+      "scenario": "idle",
+      "description": "static spacer, zero mutations (no-op frame floor)",
+      "measured_frames": 900,
+      "median_us": 0.8358000000000001,
+      "p95_us": 0.9552,
+      "min_us": 0.8258666666666666,
+      "max_us": 0.9864499999999999,
+      "allocs_per_frame": 5.016666666666667,
+      "alloc_kib_per_frame": 0.3546875,
+      "live_heap_kib": 62.490234375
+    }
+  ]
+}
