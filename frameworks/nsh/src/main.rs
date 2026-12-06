@@ -6,7 +6,8 @@ use std::{cell::RefCell, hint::black_box, sync::Arc};
 use bench_common::{
     AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
     GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_value, format_list_row, measure_scenario,
+    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
+    list_row_bar_width, list_row_color_rgb, measure_scenario,
 };
 use clap::Parser;
 use nsh_core::{
@@ -71,11 +72,18 @@ fn BenchApp() -> impl IntoElement {
                 virtual_list(LIST_ITEMS, move |at| {
                     view()
                         .h(px(LIST_ROW_PX as f32))
+                        .p(px(6.0))
                         .flex_row()
                         .items_center()
-                        .text_size(px(14.0))
-                        .text_color(rgb(0x222222))
-                        .child(text(move || format_list_row(at.index())))
+                        .child(
+                            view()
+                                .w(move || px(list_row_bar_width(at.index())))
+                                .h(px(12.0))
+                                .bg(move || {
+                                    let [r, g, b] = list_row_color_rgb(at.index());
+                                    rgb((u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b))
+                                }),
+                        )
                 })
                 .estimated_item_size(px(LIST_ROW_PX as f32))
                 .size_full(),
@@ -94,7 +102,6 @@ fn BenchApp() -> impl IntoElement {
             for r in 0..GRID_ROWS {
                 let mut row_el = view().w_full().flex_row();
                 for c in 0..GRID_COLS {
-                    let idx = r * GRID_COLS + c;
                     let card = view().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
                         view()
                             .size_full()
@@ -102,16 +109,26 @@ fn BenchApp() -> impl IntoElement {
                             .rounded(px(6.0))
                             .p(px(6.0))
                             .flex_col()
+                            .child(view().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
                             .child(
                                 view()
-                                    .text_size(px(11.0))
-                                    .child(text(format!("Metric {idx:02}"))),
-                            )
-                            .child(view().text_size(px(14.0)).child(text(move || {
-                                let t = tick.get();
-                                let active_row = (t as usize) % GRID_ROWS;
-                                format!("{:06}", card_value(r, c, active_row, t))
-                            }))),
+                                    .w(move || {
+                                        let t = tick.get();
+                                        let active_row = (t as usize) % GRID_ROWS;
+                                        px(card_bar_width(card_value(r, c, active_row, t)))
+                                    })
+                                    .h(px(14.0))
+                                    .p(px(2.0))
+                                    .child(view().size_full().bg(move || {
+                                        let t = tick.get();
+                                        let active_row = (t as usize) % GRID_ROWS;
+                                        let [br, bg, bb] =
+                                            card_bar_color_rgb(card_value(r, c, active_row, t));
+                                        rgb((u32::from(br) << 16)
+                                            | (u32::from(bg) << 8)
+                                            | u32::from(bb))
+                                    })),
+                            ),
                     );
                     row_el = row_el.child(card);
                 }
@@ -167,8 +184,8 @@ fn main() {
     FrameworkReport::new(
         "nsh",
         "0.4.0",
-        "reactive graph + shadow tree + Taffy layout + MountBatch (no GPU)",
-        "stub (StubTextEngine in headless nsh-core)",
+        "reactive graph + shadow tree + Taffy layout + MountBatch (no GPU, text-free)",
+        "none (text-free UI workload)",
         config,
         results,
     )

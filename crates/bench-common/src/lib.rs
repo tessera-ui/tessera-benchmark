@@ -58,13 +58,44 @@ pub fn box_color_rgb(row: usize, col: usize, active_row: usize, tick: u64) -> [u
     [r, g, b]
 }
 
+/// Deterministic bar width in logical pixels for a row in text-free `scroll_list`.
+#[inline]
+pub fn list_row_bar_width(index: usize) -> f32 {
+    80.0 + ((index.wrapping_mul(37)) % 400) as f32
+}
+
+/// Deterministic RGB color for a row's indicator bar in text-free `scroll_list`.
+#[inline]
+pub fn list_row_color_rgb(index: usize) -> [u8; 3] {
+    let v = (index as u64).wrapping_mul(2_654_435_761);
+    let r = 70 + ((v >> 8) % 140) as u8;
+    let g = 85 + ((v >> 16) % 130) as u8;
+    let b = 105 + ((v >> 24) % 120) as u8;
+    [r, g, b]
+}
+
+/// Deterministic dynamic bar width in logical pixels for a card in text-free `dense_layout`.
+#[inline]
+pub fn card_bar_width(val: u64) -> f32 {
+    24.0 + (val % 96) as f32
+}
+
+/// Deterministic dynamic bar RGB color for a card in text-free `dense_layout`.
+#[inline]
+pub fn card_bar_color_rgb(val: u64) -> [u8; 3] {
+    let r = 75 + ((val.wrapping_mul(41)) % 140) as u8;
+    let g = 95 + ((val.wrapping_mul(67)) % 125) as u8;
+    let b = 120 + ((val.wrapping_mul(101)) % 115) as u8;
+    [r, g, b]
+}
+
 /// Cross-framework pure-CPU benchmark scenarios (Stage 1 + Stage 2).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, ValueEnum, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scenario {
     /// 6,000-row virtualized list scrolling continuously at 72 px/s.
     ScrollList,
-    /// 96-card (`12x8`) nested dashboard with text; 1 row (8 cards) updated/frame.
+    /// 96-card (`12x8`) nested dashboard (text-free); 1 row (8 cards) updated/frame.
     DenseLayout,
     /// 192-box (`12x16`) nested colored grid with ZERO text; 1 row (16 boxes) updated/frame.
     DenseBoxes,

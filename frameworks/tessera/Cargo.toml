@@ -7,9 +7,9 @@ publish = false
 [dependencies]
 bench-common = { path = "../../crates/bench-common" }
 clap = { version = "4", features = ["derive"] }
-tessera-components = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph" }
-tessera-foundation = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph" }
-tessera-ui = { git = "https://github.com/tessera-ui/tessera", branch = "feat/ui-test-cpu-render-graph", features = ["testing"] }
+tessera-components = { git = "https://github.com/tessera-ui/tessera", branch = "main" }
+tessera-foundation = { git = "https://github.com/tessera-ui/tessera", branch = "main" }
+tessera-ui = { git = "https://github.com/tessera-ui/tessera", branch = "main", features = ["testing"] }
 
 [profile.release]
 lto = "thin"

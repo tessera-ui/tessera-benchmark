@@ -1,12 +1,13 @@
-//! GPUI pure-CPU headless benchmark adapter (Stage 1 + Stage 2:
-//! view render, Taffy layout, prepaint, and paint into Scene via TestAppContext).
+//! gpui pure-CPU headless benchmark adapter (Stage 1 + Stage 2:
+//! view render, Taffy layout, prepaint, and paint into Scene — text-free).
 
 use std::ops::Range;
 
 use bench_common::{
     AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
     GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_value, format_list_row, measure_scenario,
+    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
+    list_row_bar_width, list_row_color_rgb, measure_scenario,
 };
 use clap::Parser;
 use gpui::{
@@ -16,6 +17,10 @@ use gpui::{
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator;
+
+fn rgb_hex([r, g, b]: [u8; 3]) -> u32 {
+    (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b)
+}
 
 struct BenchView {
     scenario: Scenario,
@@ -36,15 +41,16 @@ impl Render for BenchView {
                         cx.processor(|_this, range: Range<usize>, _window, _cx| {
                             range
                                 .map(|index| {
+                                    let bar_w = list_row_bar_width(index);
+                                    let bar_hex = rgb_hex(list_row_color_rgb(index));
                                     div()
                                         .id(index)
                                         .h(px(LIST_ROW_PX as f32))
                                         .w_full()
+                                        .p(px(6.0))
                                         .flex()
                                         .items_center()
-                                        .text_size(px(14.0))
-                                        .text_color(rgb(0x222222))
-                                        .child(format_list_row(index))
+                                        .child(div().w(px(bar_w)).h(px(12.0)).bg(rgb(bar_hex)))
                                 })
                                 .collect()
                         }),
@@ -69,8 +75,9 @@ impl Render for BenchView {
                             .flex()
                             .flex_row()
                             .children((0..GRID_COLS).map(move |c| {
-                                let idx = r * GRID_COLS + c;
                                 let val = card_value(r, c, active_row, tick);
+                                let bar_w = card_bar_width(val);
+                                let bar_hex = rgb_hex(card_bar_color_rgb(val));
                                 div().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
                                     div()
                                         .size_full()
@@ -79,13 +86,13 @@ impl Render for BenchView {
                                         .p(px(6.0))
                                         .flex()
                                         .flex_col()
+                                        .child(div().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
                                         .child(
                                             div()
-                                                .text_size(px(11.0))
-                                                .child(format!("Metric {idx:02}")),
-                                        )
-                                        .child(
-                                            div().text_size(px(14.0)).child(format!("{val:06}")),
+                                                .w(px(bar_w))
+                                                .h(px(14.0))
+                                                .p(px(2.0))
+                                                .child(div().size_full().bg(rgb(bar_hex))),
                                         ),
                                 )
                             }))
@@ -108,9 +115,7 @@ impl Render for BenchView {
                             .flex()
                             .flex_row()
                             .children((0..BOX_COLS).map(move |c| {
-                                let [cr, cg, cb] = box_color_rgb(r, c, active_row, tick);
-                                let hex =
-                                    (u32::from(cr) << 16) | (u32::from(cg) << 8) | u32::from(cb);
+                                let hex = rgb_hex(box_color_rgb(r, c, active_row, tick));
                                 div()
                                     .w(px(72.0))
                                     .h(px(56.0))
@@ -138,8 +143,8 @@ fn main() {
     FrameworkReport::new(
         "gpui",
         "0.3.11 (gpui-pre)",
-        "render + Taffy layout + prepaint + paint/Scene (no GPU)",
-        "stub (NoopTextSystem in TestAppContext)",
+        "render + Taffy layout + prepaint + paint/Scene (no GPU, text-free)",
+        "none (text-free UI workload)",
         config,
         results,
     )
@@ -169,7 +174,7 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                 })
             },
         )
-        .expect("failed to open GPUI TestWindow")
+        .expect("failed to open TestWindow")
     });
     cx.run_until_parked();
 

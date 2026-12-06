@@ -1,17 +1,16 @@
 //! egui pure-CPU headless benchmark adapter (Stage 1 + Stage 2:
-//! immediate-mode build, layout, text shaping, and mesh tessellation).
+//! immediate-mode build, layout, and mesh tessellation — text-free).
 
 use std::hint::black_box;
 
 use bench_common::{
     AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
     GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_value, format_list_row, measure_scenario,
+    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
+    list_row_bar_width, list_row_color_rgb, measure_scenario,
 };
 use clap::Parser;
-use egui::{
-    Color32, Context, FontId, Frame, Margin, Pos2, RawInput, Rect, RichText, ScrollArea, Vec2,
-};
+use egui::{Color32, Context, Frame, Margin, Pos2, RawInput, Rect, ScrollArea, Vec2};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator;
@@ -28,8 +27,8 @@ fn main() {
     FrameworkReport::new(
         "egui",
         "0.37.0",
-        "build + layout + text + tessellate (no GPU)",
-        "real (epaint/harfrust)",
+        "build + layout + tessellate (no GPU, text-free)",
+        "none (text-free UI workload)",
         config,
         results,
     )
@@ -88,15 +87,21 @@ fn draw_scroll_list(ui: &mut egui::Ui, viewport_height_px: f64, elapsed_secs: f6
                 .vertical_scroll_offset(offset)
                 .show_rows(ui, LIST_ROW_PX as f32, LIST_ITEMS, |ui, row_range| {
                     for index in row_range {
+                        let bar_w = list_row_bar_width(index);
+                        let [r, g, b] = list_row_color_rgb(index);
                         ui.allocate_ui_with_layout(
                             Vec2::new(1200.0, LIST_ROW_PX as f32),
                             egui::Layout::left_to_right(egui::Align::Center),
                             |ui| {
-                                ui.label(
-                                    RichText::new(format_list_row(index))
-                                        .font(FontId::proportional(14.0))
-                                        .color(Color32::from_rgb(35, 35, 35)),
-                                );
+                                Frame::new()
+                                    .fill(Color32::from_rgb(r, g, b))
+                                    .outer_margin(Margin::same(6))
+                                    .show(ui, |ui| {
+                                        ui.allocate_exact_size(
+                                            Vec2::new(bar_w, 12.0),
+                                            egui::Sense::empty(),
+                                        );
+                                    });
                             },
                         );
                     }
@@ -106,6 +111,7 @@ fn draw_scroll_list(ui: &mut egui::Ui, viewport_height_px: f64, elapsed_secs: f6
 
 fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
     let active_row = (tick as usize) % GRID_ROWS;
+    let label_color = Color32::from_rgb(200, 204, 212);
     egui::CentralPanel::default()
         .frame(
             Frame::new()
@@ -117,8 +123,9 @@ fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
             for r in 0..GRID_ROWS {
                 ui.horizontal(|ui| {
                     for c in 0..GRID_COLS {
-                        let idx = r * GRID_COLS + c;
                         let val = card_value(r, c, active_row, tick);
+                        let bar_w = card_bar_width(val);
+                        let [br, bg, bb] = card_bar_color_rgb(val);
                         Frame::new()
                             .fill(Color32::from_rgb(245, 245, 248))
                             .corner_radius(6.0)
@@ -128,14 +135,21 @@ fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
                                 ui.set_min_size(Vec2::new(128.0, 38.0));
                                 ui.set_max_size(Vec2::new(128.0, 38.0));
                                 ui.vertical(|ui| {
-                                    ui.label(
-                                        RichText::new(format!("Metric {idx:02}"))
-                                            .font(FontId::proportional(11.0)),
-                                    );
-                                    ui.label(
-                                        RichText::new(format!("{val:06}"))
-                                            .font(FontId::proportional(14.0)),
-                                    );
+                                    Frame::new().fill(label_color).show(ui, |ui| {
+                                        ui.allocate_exact_size(
+                                            Vec2::new(84.0, 10.0),
+                                            egui::Sense::empty(),
+                                        );
+                                    });
+                                    Frame::new()
+                                        .fill(Color32::from_rgb(br, bg, bb))
+                                        .outer_margin(Margin::same(2))
+                                        .show(ui, |ui| {
+                                            ui.allocate_exact_size(
+                                                Vec2::new(bar_w, 10.0),
+                                                egui::Sense::empty(),
+                                            );
+                                        });
                                 });
                             });
                     }

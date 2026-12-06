@@ -1,10 +1,11 @@
 //! Tessera pure-CPU headless benchmark adapter (Stage 1 + Stage 2:
-//! build, state/replay, layout, text shaping, draw pass, and RenderGraph).
+//! build, state/replay, layout, draw pass, and RenderGraph — text-free).
 
 use bench_common::{
     AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
     GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_value, format_list_row, measure_scenario,
+    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
+    list_row_bar_width, list_row_color_rgb, measure_scenario,
 };
 use clap::Parser;
 use tessera_components::{
@@ -12,7 +13,6 @@ use tessera_components::{
     md3::{
         lazy_list::{LazyListController, lazy_column},
         surface::surface,
-        text::text,
         theme::material_theme,
     },
     modifier::ModifierExt as _,
@@ -27,6 +27,15 @@ use tessera_ui::{
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator;
 
+fn rgb_color([r, g, b]: [u8; 3]) -> Color {
+    Color::new(
+        f32::from(r) / 255.0,
+        f32::from(g) / 255.0,
+        f32::from(b) / 255.0,
+        1.0,
+    )
+}
+
 fn main() {
     let cli = AdapterCli::parse();
     let config = cli.run_config();
@@ -38,9 +47,9 @@ fn main() {
 
     FrameworkReport::new(
         "tessera",
-        "4.0.0@d5d818e9",
-        "build + layout + text + draw/RenderGraph (no GPU)",
-        "real (cosmic-text/harfrust)",
+        "4.0.0@latest",
+        "build + layout + draw/RenderGraph (no GPU, text-free)",
+        "none (text-free UI workload)",
         config,
         results,
     )
@@ -99,13 +108,24 @@ fn scroll_list_scene(viewport_height_px: f64) {
         .estimated_item_size(Dp::from_pixels_f64(LIST_ROW_PX))
         .controller(controller)
         .items(LIST_ITEMS, |index| {
-            text(format_list_row(index))
-                .size(Dp::from_pixels_f64(14.0))
-                .color(Color::new(0.015996294, 0.015996294, 0.015996294, 1.0))
-                .modifier(Modifier::new().size(
-                    Dp::from_pixels_f64(1200.0),
-                    Dp::from_pixels_f64(LIST_ROW_PX),
-                ));
+            let bar_w = list_row_bar_width(index);
+            let bar_color = rgb_color(list_row_color_rgb(index));
+            row()
+                .modifier(
+                    Modifier::new()
+                        .size(
+                            Dp::from_pixels_f64(1200.0),
+                            Dp::from_pixels_f64(LIST_ROW_PX),
+                        )
+                        .padding_all(Dp(6.0)),
+                )
+                .children(move || {
+                    spacer().modifier(
+                        Modifier::new()
+                            .size(Dp(f64::from(bar_w)), Dp(12.0))
+                            .background(bar_color),
+                    );
+                });
         });
 }
 
@@ -121,6 +141,7 @@ fn dense_layout_scene() {
 
     let frame_count = tick.get();
     let active_row = (frame_count as usize) % GRID_ROWS;
+    let label_color = rgb_color([200, 204, 212]);
 
     column()
         .modifier(Modifier::new().fill_max_size().padding_all(Dp(8.0)))
@@ -130,8 +151,9 @@ fn dense_layout_scene() {
                     .modifier(Modifier::new().fill_max_width())
                     .children(move || {
                         for c in 0..GRID_COLS {
-                            let idx = r * GRID_COLS + c;
                             let val = card_value(r, c, active_row, frame_count);
+                            let bar_w = card_bar_width(val);
+                            let bar_color = rgb_color(card_bar_color_rgb(val));
                             surface()
                                 .modifier(
                                     Modifier::new()
@@ -144,8 +166,17 @@ fn dense_layout_scene() {
                                             Modifier::new().fill_max_size().padding_all(Dp(6.0)),
                                         )
                                         .children(move || {
-                                            text(format!("Metric {idx:02}")).size(Dp(11.0));
-                                            text(format!("{val:06}")).size(Dp(14.0));
+                                            spacer().modifier(
+                                                Modifier::new()
+                                                    .size(Dp(84.0), Dp(10.0))
+                                                    .background(label_color),
+                                            );
+                                            spacer().modifier(
+                                                Modifier::new()
+                                                    .size(Dp(f64::from(bar_w)), Dp(14.0))
+                                                    .padding_all(Dp(2.0))
+                                                    .background(bar_color),
+                                            );
                                         });
                                 });
                         }
@@ -175,13 +206,7 @@ fn dense_boxes_scene() {
                     .modifier(Modifier::new().fill_max_width())
                     .children(move || {
                         for c in 0..BOX_COLS {
-                            let [cr, cg, cb] = box_color_rgb(r, c, active_row, frame_count);
-                            let color = Color::new(
-                                f32::from(cr) / 255.0,
-                                f32::from(cg) / 255.0,
-                                f32::from(cb) / 255.0,
-                                1.0,
-                            );
+                            let color = rgb_color(box_color_rgb(r, c, active_row, frame_count));
                             spacer().modifier(
                                 Modifier::new()
                                     .size(Dp(72.0), Dp(56.0))
