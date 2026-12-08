@@ -8,11 +8,15 @@ publish = false
 accesskit = "0.24"
 bench-common = { path = "../../crates/bench-common" }
 clap = { version = "4", features = ["derive"] }
+zgui-atlas = "=0.1.0"
+zgui-bits = "=0.1.0"
 zgui-elements = "=0.1.0"
 zgui-geom = "=0.1.0"
 zgui-platform = "=0.1.0"
 zgui-reactive = "=0.1.0"
+zgui-render = "=0.1.0"
 zgui-runtime = "=0.1.0"
+zgui-scene = "=0.1.0"
 zgui-testkit-scene = "=0.1.0"
 zgui-view = "=0.1.0"
 
