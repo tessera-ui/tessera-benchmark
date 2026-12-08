@@ -1,0 +1,16 @@
+[package]
+name = "bench-iced"
+version = "0.3.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+bench-common = { path = "../../crates/bench-common" }
+clap = { version = "4", features = ["derive"] }
+iced_core = "=0.14.0"
+iced_runtime = "=0.14.0"
+iced_widget = { version = "=0.14.2", default-features = false, features = ["lazy"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1

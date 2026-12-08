@@ -22,15 +22,23 @@ enum Framework {
     GpuiFast,
     Egui,
     Nsh,
+    Iced,
+    Xilem,
+    Cranpose,
+    Zgui,
 }
 
 impl Framework {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 9] = [
         Self::Tessera,
         Self::Gpui,
         Self::GpuiFast,
         Self::Egui,
         Self::Nsh,
+        Self::Iced,
+        Self::Xilem,
+        Self::Cranpose,
+        Self::Zgui,
     ];
 
     const fn dir_name(self) -> &'static str {
@@ -40,6 +48,10 @@ impl Framework {
             Self::GpuiFast => "gpui-fast",
             Self::Egui => "egui",
             Self::Nsh => "nsh",
+            Self::Iced => "iced",
+            Self::Xilem => "xilem",
+            Self::Cranpose => "cranpose",
+            Self::Zgui => "zgui",
         }
     }
 
@@ -50,6 +62,10 @@ impl Framework {
             Self::GpuiFast => "bench-gpui-fast",
             Self::Egui => "bench-egui",
             Self::Nsh => "bench-nsh",
+            Self::Iced => "bench-iced",
+            Self::Xilem => "bench-xilem",
+            Self::Cranpose => "bench-cranpose",
+            Self::Zgui => "bench-zgui",
         }
     }
 }
@@ -57,7 +73,7 @@ impl Framework {
 #[derive(Debug, Parser)]
 #[command(name = "tessera-benchmark", about)]
 struct Cli {
-    /// Frameworks to run (defaults to all 5).
+    /// Frameworks to run (defaults to all 9).
     #[arg(long = "framework", value_enum)]
     frameworks: Vec<Framework>,
 
