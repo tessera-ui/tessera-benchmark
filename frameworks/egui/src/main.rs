@@ -93,15 +93,15 @@ fn draw_scroll_list(ui: &mut egui::Ui, viewport_height_px: f64, elapsed_secs: f6
                             Vec2::new(1200.0, LIST_ROW_PX as f32),
                             egui::Layout::left_to_right(egui::Align::Center),
                             |ui| {
-                                Frame::new()
-                                    .fill(Color32::from_rgb(r, g, b))
-                                    .outer_margin(Margin::same(6))
-                                    .show(ui, |ui| {
-                                        ui.allocate_exact_size(
-                                            Vec2::new(bar_w, 12.0),
-                                            egui::Sense::empty(),
-                                        );
-                                    });
+                                let (rect, _) = ui.allocate_exact_size(
+                                    Vec2::new(bar_w + 12.0, 24.0),
+                                    egui::Sense::empty(),
+                                );
+                                ui.painter().rect_filled(
+                                    rect.shrink(6.0),
+                                    0.0,
+                                    Color32::from_rgb(r, g, b),
+                                );
                             },
                         );
                     }
@@ -135,21 +135,21 @@ fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
                                 ui.set_min_size(Vec2::new(128.0, 38.0));
                                 ui.set_max_size(Vec2::new(128.0, 38.0));
                                 ui.vertical(|ui| {
-                                    Frame::new().fill(label_color).show(ui, |ui| {
-                                        ui.allocate_exact_size(
-                                            Vec2::new(84.0, 10.0),
-                                            egui::Sense::empty(),
-                                        );
-                                    });
-                                    Frame::new()
-                                        .fill(Color32::from_rgb(br, bg, bb))
-                                        .outer_margin(Margin::same(2))
-                                        .show(ui, |ui| {
-                                            ui.allocate_exact_size(
-                                                Vec2::new(bar_w, 10.0),
-                                                egui::Sense::empty(),
-                                            );
-                                        });
+                                    let (label_rect, _) = ui.allocate_exact_size(
+                                        Vec2::new(84.0, 10.0),
+                                        egui::Sense::empty(),
+                                    );
+                                    ui.painter().rect_filled(label_rect, 0.0, label_color);
+
+                                    let (bar_rect, _) = ui.allocate_exact_size(
+                                        Vec2::new(bar_w, 14.0),
+                                        egui::Sense::empty(),
+                                    );
+                                    ui.painter().rect_filled(
+                                        bar_rect.shrink(2.0),
+                                        0.0,
+                                        Color32::from_rgb(br, bg, bb),
+                                    );
                                 });
                             });
                     }
@@ -172,12 +172,13 @@ fn draw_dense_boxes(ui: &mut egui::Ui, tick: u64) {
                 ui.horizontal(|ui| {
                     for c in 0..BOX_COLS {
                         let [cr, cg, cb] = box_color_rgb(r, c, active_row, tick);
-                        Frame::new()
-                            .fill(Color32::from_rgb(cr, cg, cb))
-                            .outer_margin(Margin::same(3))
-                            .show(ui, |ui| {
-                                ui.allocate_exact_size(Vec2::new(66.0, 50.0), egui::Sense::empty());
-                            });
+                        let (rect, _) =
+                            ui.allocate_exact_size(Vec2::new(72.0, 56.0), egui::Sense::empty());
+                        ui.painter().rect_filled(
+                            rect.shrink(3.0),
+                            0.0,
+                            Color32::from_rgb(cr, cg, cb),
+                        );
                     }
                 });
             }

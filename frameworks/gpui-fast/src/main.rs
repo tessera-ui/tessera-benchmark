@@ -55,10 +55,10 @@ impl Render for DenseLayoutRowView {
                         .child(div().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
                         .child(
                             div()
-                                .w(px(bar_w))
-                                .h(px(14.0))
-                                .p(px(2.0))
-                                .child(div().size_full().bg(rgb(bar_hex))),
+                                .w(px((bar_w - 4.0).max(0.0)))
+                                .h(px(10.0))
+                                .m(px(2.0))
+                                .bg(rgb(bar_hex)),
                         ),
                 )
             }))
@@ -85,10 +85,10 @@ impl Render for DenseBoxesRowView {
             .children((0..BOX_COLS).map(move |c| {
                 let hex = rgb_hex(box_color_rgb(r, c, active_row, tick));
                 div()
-                    .w(px(72.0))
-                    .h(px(56.0))
-                    .p(px(3.0))
-                    .child(div().size_full().bg(rgb(hex)))
+                    .w(px(66.0))
+                    .h(px(50.0))
+                    .m(px(3.0))
+                    .bg(rgb(hex))
             }))
     }
 }
