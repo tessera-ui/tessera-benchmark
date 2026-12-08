@@ -126,11 +126,12 @@ fn BenchApp() -> impl IntoElement {
                                             Some(t) => (r, t),
                                             None => ((r + 1) % GRID_ROWS, 0),
                                         };
-                                        px(card_bar_width(card_value(r, c, active_row, t)))
+                                        px((card_bar_width(card_value(r, c, active_row, t)) - 4.0)
+                                            .max(0.0))
                                     })
-                                    .h(px(14.0))
-                                    .p(px(2.0))
-                                    .child(view().size_full().bg(move || {
+                                    .h(px(10.0))
+                                    .m(px(2.0))
+                                    .bg(move || {
                                         let (active_row, t) = match row_sig.get() {
                                             Some(t) => (r, t),
                                             None => ((r + 1) % GRID_ROWS, 0),
@@ -140,7 +141,7 @@ fn BenchApp() -> impl IntoElement {
                                         rgb((u32::from(br) << 16)
                                             | (u32::from(bg) << 8)
                                             | u32::from(bb))
-                                    })),
+                                    }),
                             ),
                     );
                     row_el = row_el.child(card);
@@ -171,12 +172,11 @@ fn BenchApp() -> impl IntoElement {
                 let row_sig = row_signals[r];
                 let mut row_el = view().w_full().flex_row();
                 for c in 0..BOX_COLS {
-                    let cell =
-                        view()
-                            .w(px(72.0))
-                            .h(px(56.0))
-                            .p(px(3.0))
-                            .child(view().size_full().bg(move || {
+                    let cell = view()
+                        .w(px(66.0))
+                        .h(px(50.0))
+                        .m(px(3.0))
+                        .bg(move || {
                                 let (active_row, t) = match row_sig.get() {
                                     Some(t) => (r, t),
                                     None => ((r + 1) % BOX_ROWS, 0),
@@ -184,8 +184,8 @@ fn BenchApp() -> impl IntoElement {
                                 let [cr, cg, cb] = box_color_rgb(r, c, active_row, t);
                                 let hex =
                                     (u32::from(cr) << 16) | (u32::from(cg) << 8) | u32::from(cb);
-                                rgb(hex)
-                            }));
+                            rgb(hex)
+                        });
                     row_el = row_el.child(cell);
                 }
                 root = root.child(row_el);
