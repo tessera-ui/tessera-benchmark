@@ -1,6 +1,6 @@
 //! zgui pure-CPU headless benchmark adapter (Stage 1 + Stage 2:
 //! Leptos fine-grained signals, Stylo CSS restyle, box layout, incremental paint,
-//! and CaptureRenderer scene capture — no GPU, text-free).
+//! and Scene emission into a zero-overhead NoopRenderer — no GPU, text-free).
 
 use std::hint::black_box;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -35,7 +35,14 @@ use zgui_reactive::prelude::{Get, Set};
 use zgui_reactive::signal;
 use zgui_runtime::App;
 use zgui_runtime::text::NoText;
-use zgui_testkit_scene::{CaptureRenderer, FixedMetrics, MonoRaster};
+use zgui_atlas::{MemorySink, TextureSink};
+use zgui_bits::DamageSet;
+use zgui_render::{
+    ExternalTexture, FrameOutcome, FrameStats, MemoryReport, RenderCapabilities, RenderTarget,
+    Renderer, TextureHandle,
+};
+use zgui_scene::Scene;
+use zgui_testkit_scene::{FixedMetrics, MonoRaster};
 use zgui_view::{Anchor, BuildCx, IntoView, View};
 
 #[global_allocator]
@@ -59,6 +66,55 @@ const BENCH_CSS: &str = "
 
 fn hex_color([r, g, b]: [u8; 3]) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+
+#[derive(Default)]
+struct NoopRenderer {
+    target: Option<RenderTarget>,
+    atlas: MemorySink,
+    next_handle: u64,
+}
+
+impl Renderer for NoopRenderer {
+    fn capabilities(&self) -> RenderCapabilities {
+        RenderCapabilities::MINIMAL
+    }
+
+    fn configure(&mut self, target: RenderTarget) {
+        self.target = Some(target);
+    }
+
+    fn target(&self) -> Option<RenderTarget> {
+        self.target
+    }
+
+    fn draw(&mut self, scene: &Scene, damage: &DamageSet) -> FrameOutcome {
+        let passes = scene.pass_plan().passes.len() as u32;
+        black_box((passes, damage.is_empty()));
+        FrameOutcome::Presented(FrameStats {
+            vector_passes: passes,
+            draw_calls: 0,
+            damage_px: 0,
+            bytes_uploaded: 0,
+            memory: MemoryReport::ZERO,
+        })
+    }
+
+    fn texture_sink(&mut self) -> &mut dyn TextureSink {
+        &mut self.atlas
+    }
+
+    fn register_external(&mut self, _texture: ExternalTexture) -> TextureHandle {
+        self.next_handle += 1;
+        TextureHandle(self.next_handle)
+    }
+
+    fn release_external(&mut self, _handle: TextureHandle) {}
+
+    fn memory(&self) -> MemoryReport {
+        MemoryReport::ZERO
+    }
 }
 
 #[derive(Default)]
@@ -261,7 +317,7 @@ fn main() {
     FrameworkReport::new(
         "zgui",
         "0.1.0",
-        "signals + Stylo CSS + layout + incremental paint + CaptureRenderer (no GPU, text-free)",
+        "signals + Stylo CSS + layout + incremental paint/Scene (no GPU, text-free)",
         "none (text-free UI workload)",
         config,
         results,
@@ -287,7 +343,7 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
         .with_style_threads(1)
         .with_layout_threads(1)
         .with_stylesheet(BENCH_CSS)
-        .with_renderer(Box::new(|_, _| Ok(Box::new(CaptureRenderer::new()))))
+        .with_renderer(Box::new(|_, _| Ok(Box::new(NoopRenderer::default()))))
         .with_text_engine(Box::new(|| Box::new(NoText::default())))
         .with_metrics(Box::new(|| Arc::new(FixedMetrics::new())))
         .with_glyph_raster(Box::new(|| Arc::new(MonoRaster)))
