@@ -10,5 +10,5 @@ clap = { version = "4", features = ["derive"] }
 nsh-core = "=0.4.0"
 
 [profile.release]
-lto = "thin"
+lto = "fat"
 codegen-units = 1

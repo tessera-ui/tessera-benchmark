@@ -7,8 +7,10 @@ publish = false
 [dependencies]
 bench-common = { path = "../../crates/bench-common" }
 clap = { version = "4", features = ["derive"] }
-gpui = { package = "gpui-fast", version = "=0.1.13", features = ["test-support"] }
+gpui = { package = "gpui-fast", version = "=0.1.13", features = [
+    "test-support",
+] }
 
 [profile.release]
-lto = "thin"
+lto = "fat"
 codegen-units = 1
