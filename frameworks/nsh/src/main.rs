@@ -4,10 +4,11 @@
 use std::{cell::RefCell, hint::black_box, sync::Arc};
 
 use bench_common::{
-    AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
-    GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
-    list_row_bar_width, list_row_color_rgb, measure_scenario,
+    AdapterCli, CountingAllocator, FRAME_STEP, FULL_COLS, FULL_ROWS, FrameworkReport, LIST_ITEMS,
+    LIST_ROW_PX, PARTIAL_COLS, PARTIAL_ROWS, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
+    ScenarioResult, full_box_color_rgb, full_box_width, list_row_badge_color_rgb,
+    list_row_bar_width, list_row_color_rgb, list_row_sub_bar_width, list_row_sub_color_rgb,
+    measure_scenario, partial_bar_color_rgb, partial_bar_width, partial_card_value,
 };
 use clap::Parser;
 use nsh_core::{
@@ -61,6 +62,10 @@ thread_local! {
     static CURRENT_SCENARIO: RefCell<Scenario> = const { RefCell::new(Scenario::Idle) };
 }
 
+fn rgb_hex([r, g, b]: [u8; 3]) -> u32 {
+    (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b)
+}
+
 #[component]
 fn BenchApp() -> impl IntoElement {
     let scenario = CURRENT_SCENARIO.with(|s| *s.borrow());
@@ -77,20 +82,32 @@ fn BenchApp() -> impl IntoElement {
                         .items_center()
                         .child(
                             view()
+                                .w(px(14.0))
+                                .h(px(14.0))
+                                .m(px(2.0))
+                                .bg(move || rgb(rgb_hex(list_row_badge_color_rgb(at.index())))),
+                        )
+                        .child(
+                            view()
                                 .w(move || px(list_row_bar_width(at.index())))
                                 .h(px(12.0))
-                                .bg(move || {
-                                    let [r, g, b] = list_row_color_rgb(at.index());
-                                    rgb((u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b))
-                                }),
+                                .m(px(2.0))
+                                .bg(move || rgb(rgb_hex(list_row_color_rgb(at.index())))),
+                        )
+                        .child(
+                            view()
+                                .w(move || px(list_row_sub_bar_width(at.index())))
+                                .h(px(10.0))
+                                .m(px(2.0))
+                                .bg(move || rgb(rgb_hex(list_row_sub_color_rgb(at.index())))),
                         )
                 })
                 .estimated_item_size(px(LIST_ROW_PX as f32))
                 .size_full(),
             )
             .into_element(),
-        Scenario::DenseLayout => {
-            let row_signals: [_; GRID_ROWS] =
+        Scenario::PartialUpdate => {
+            let row_signals: [_; PARTIAL_ROWS] =
                 std::array::from_fn(|r| signal((r == 0).then_some(0_u64)));
             let frame_counter = std::cell::Cell::new(0_u64);
             let mut root = view()
@@ -100,47 +117,46 @@ fn BenchApp() -> impl IntoElement {
                 .flex_col()
                 .on_press(move || {
                     let prev_t = frame_counter.get();
-                    let prev_row = (prev_t as usize) % GRID_ROWS;
+                    let prev_row = (prev_t as usize) % PARTIAL_ROWS;
                     let next_t = prev_t.wrapping_add(1);
-                    let next_row = (next_t as usize) % GRID_ROWS;
+                    let next_row = (next_t as usize) % PARTIAL_ROWS;
                     frame_counter.set(next_t);
                     row_signals[prev_row].set(None);
                     row_signals[next_row].set(Some(next_t));
                 });
-            for r in 0..GRID_ROWS {
+            for r in 0..PARTIAL_ROWS {
                 let row_sig = row_signals[r];
-                let mut row_el = view().w_full().flex_row();
-                for c in 0..GRID_COLS {
-                    let card = view().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
+                let mut row_el = view().w_full().h(px(24.0)).flex_row();
+                for c in 0..PARTIAL_COLS {
+                    let card = view().w(px(78.0)).h(px(24.0)).p(px(2.0)).child(
                         view()
                             .size_full()
                             .bg(rgb(0xf5f5f8))
-                            .rounded(px(6.0))
-                            .p(px(6.0))
+                            .rounded(px(4.0))
+                            .p(px(3.0))
                             .flex_col()
-                            .child(view().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
+                            .child(view().w(px(36.0)).h(px(4.0)).bg(rgb(0xc8ccd4)))
                             .child(
                                 view()
                                     .w(move || {
                                         let (active_row, t) = match row_sig.get() {
                                             Some(t) => (r, t),
-                                            None => ((r + 1) % GRID_ROWS, 0),
+                                            None => ((r + 1) % PARTIAL_ROWS, 0),
                                         };
-                                        px((card_bar_width(card_value(r, c, active_row, t)) - 4.0)
-                                            .max(0.0))
+                                        px(partial_bar_width(partial_card_value(
+                                            r, c, active_row, t,
+                                        )))
                                     })
-                                    .h(px(10.0))
-                                    .m(px(2.0))
+                                    .h(px(6.0))
+                                    .m(px(1.0))
                                     .bg(move || {
                                         let (active_row, t) = match row_sig.get() {
                                             Some(t) => (r, t),
-                                            None => ((r + 1) % GRID_ROWS, 0),
+                                            None => ((r + 1) % PARTIAL_ROWS, 0),
                                         };
-                                        let [br, bg, bb] =
-                                            card_bar_color_rgb(card_value(r, c, active_row, t));
-                                        rgb((u32::from(br) << 16)
-                                            | (u32::from(bg) << 8)
-                                            | u32::from(bb))
+                                        rgb(rgb_hex(partial_bar_color_rgb(partial_card_value(
+                                            r, c, active_row, t,
+                                        ))))
                                     }),
                             ),
                     );
@@ -150,42 +166,24 @@ fn BenchApp() -> impl IntoElement {
             }
             root.into_element()
         }
-        Scenario::DenseBoxes => {
-            let row_signals: [_; BOX_ROWS] =
-                std::array::from_fn(|r| signal((r == 0).then_some(0_u64)));
-            let frame_counter = std::cell::Cell::new(0_u64);
+        Scenario::FullUpdate => {
+            let tick = signal(0_u64);
             let mut root = view()
                 .size_full()
                 .bg(rgb(0xffffff))
                 .p(px(8.0))
                 .flex_col()
                 .on_press(move || {
-                    let prev_t = frame_counter.get();
-                    let prev_row = (prev_t as usize) % BOX_ROWS;
-                    let next_t = prev_t.wrapping_add(1);
-                    let next_row = (next_t as usize) % BOX_ROWS;
-                    frame_counter.set(next_t);
-                    row_signals[prev_row].set(None);
-                    row_signals[next_row].set(Some(next_t));
+                    tick.set(tick.get_untracked().wrapping_add(1));
                 });
-            for r in 0..BOX_ROWS {
-                let row_sig = row_signals[r];
-                let mut row_el = view().w_full().flex_row();
-                for c in 0..BOX_COLS {
+            for r in 0..FULL_ROWS {
+                let mut row_el = view().w_full().h(px(24.0)).flex_row();
+                for c in 0..FULL_COLS {
                     let cell = view()
-                        .w(px(66.0))
-                        .h(px(50.0))
-                        .m(px(3.0))
-                        .bg(move || {
-                                let (active_row, t) = match row_sig.get() {
-                                    Some(t) => (r, t),
-                                    None => ((r + 1) % BOX_ROWS, 0),
-                                };
-                                let [cr, cg, cb] = box_color_rgb(r, c, active_row, t);
-                                let hex =
-                                    (u32::from(cr) << 16) | (u32::from(cg) << 8) | u32::from(cb);
-                            rgb(hex)
-                        });
+                        .w(move || px(full_box_width(r, c, tick.get())))
+                        .h(px(20.0))
+                        .m(px(2.0))
+                        .bg(move || rgb(rgb_hex(full_box_color_rgb(r, c, tick.get()))));
                     row_el = row_el.child(cell);
                 }
                 root = root.child(row_el);
@@ -243,10 +241,10 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
             "nsh scroll_list missing ScrollConfig node"
         );
     }
-    if matches!(scenario, Scenario::DenseLayout | Scenario::DenseBoxes) {
+    if matches!(scenario, Scenario::PartialUpdate | Scenario::FullUpdate) {
         assert!(
             press_node_id.is_some(),
-            "nsh dense scene missing Press driver node"
+            "nsh update scene missing Press driver node"
         );
     }
     black_box(initial);
@@ -268,7 +266,7 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                     );
                     black_box(core.commit());
                 }
-                Scenario::DenseLayout | Scenario::DenseBoxes => {
+                Scenario::PartialUpdate | Scenario::FullUpdate => {
                     let id = press_node_id.unwrap();
                     let handled = core.component_event(id, EventKind::Press, &EventPayload::None);
                     debug_assert!(handled);

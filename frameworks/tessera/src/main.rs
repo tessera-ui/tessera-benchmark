@@ -2,10 +2,11 @@
 //! build, state/replay, layout, draw pass, and RenderGraph — text-free).
 
 use bench_common::{
-    AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
-    GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
-    list_row_bar_width, list_row_color_rgb, measure_scenario,
+    AdapterCli, CountingAllocator, FRAME_STEP, FULL_COLS, FULL_ROWS, FrameworkReport, LIST_ITEMS,
+    LIST_ROW_PX, PARTIAL_COLS, PARTIAL_ROWS, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
+    ScenarioResult, full_box_color_rgb, full_box_width, list_row_badge_color_rgb,
+    list_row_bar_width, list_row_color_rgb, list_row_sub_bar_width, list_row_sub_color_rgb,
+    measure_scenario, partial_bar_color_rgb, partial_bar_width, partial_card_value,
 };
 use clap::Parser;
 use tessera_components::{
@@ -35,10 +36,6 @@ fn rgb_color([r, g, b]: [u8; 3]) -> Color {
         1.0,
     )
 }
-
-
-
-
 
 fn main() {
     let cli = AdapterCli::parse();
@@ -81,11 +78,11 @@ fn scene_root(scenario: Scenario, viewport_height_px: f64) {
         Scenario::ScrollList => {
             scroll_list_scene(viewport_height_px);
         }
-        Scenario::DenseLayout => {
-            dense_layout_scene();
+        Scenario::PartialUpdate => {
+            partial_update_scene();
         }
-        Scenario::DenseBoxes => {
-            dense_boxes_scene();
+        Scenario::FullUpdate => {
+            full_update_scene();
         }
         Scenario::Idle => {
             idle_scene();
@@ -112,8 +109,11 @@ fn scroll_list_scene(viewport_height_px: f64) {
         .estimated_item_size(Dp::from_pixels_f64(LIST_ROW_PX))
         .controller(controller)
         .items(LIST_ITEMS, |index| {
+            let badge_color = rgb_color(list_row_badge_color_rgb(index));
             let bar_w = list_row_bar_width(index);
             let bar_color = rgb_color(list_row_color_rgb(index));
+            let sub_w = list_row_sub_bar_width(index);
+            let sub_color = rgb_color(list_row_sub_color_rgb(index));
             row()
                 .modifier(
                     Modifier::new()
@@ -126,46 +126,59 @@ fn scroll_list_scene(viewport_height_px: f64) {
                 .children(move || {
                     spacer().modifier(
                         Modifier::new()
-                            .size(Dp(f64::from(bar_w)), Dp(12.0))
+                            .size(Dp(18.0), Dp(18.0))
+                            .padding_all(Dp(2.0))
+                            .background(badge_color),
+                    );
+                    spacer().modifier(
+                        Modifier::new()
+                            .size(Dp(f64::from(bar_w) + 4.0), Dp(16.0))
+                            .padding_all(Dp(2.0))
                             .background(bar_color),
+                    );
+                    spacer().modifier(
+                        Modifier::new()
+                            .size(Dp(f64::from(sub_w) + 4.0), Dp(14.0))
+                            .padding_all(Dp(2.0))
+                            .background(sub_color),
                     );
                 });
         });
 }
 
 #[tessera]
-fn dense_layout_row(row_index: usize, active_tick: State<Option<u64>>, label_color: Color) {
+fn partial_update_row(row_index: usize, active_tick: State<Option<u64>>, label_color: Color) {
     let tick_opt = active_tick.get();
     let (active_row, frame_count) = match tick_opt {
         Some(t) => (row_index, t),
-        None => ((row_index + 1) % GRID_ROWS, 0),
+        None => ((row_index + 1) % PARTIAL_ROWS, 0),
     };
     row()
         .modifier(Modifier::new().fill_max_width())
         .children(move || {
-            for c in 0..GRID_COLS {
-                let val = card_value(row_index, c, active_row, frame_count);
-                let bar_w = card_bar_width(val);
-                let bar_color = rgb_color(card_bar_color_rgb(val));
+            for c in 0..PARTIAL_COLS {
+                let val = partial_card_value(row_index, c, active_row, frame_count);
+                let bar_w = partial_bar_width(val);
+                let bar_color = rgb_color(partial_bar_color_rgb(val));
                 surface()
                     .modifier(
                         Modifier::new()
-                            .size(Dp(148.0), Dp(58.0))
-                            .padding_all(Dp(4.0)),
+                            .size(Dp(78.0), Dp(24.0))
+                            .padding_all(Dp(2.0)),
                     )
                     .child(move || {
                         column()
-                            .modifier(Modifier::new().fill_max_size().padding_all(Dp(6.0)))
+                            .modifier(Modifier::new().fill_max_size().padding_all(Dp(3.0)))
                             .children(move || {
                                 spacer().modifier(
                                     Modifier::new()
-                                        .size(Dp(84.0), Dp(10.0))
+                                        .size(Dp(36.0), Dp(4.0))
                                         .background(label_color),
                                 );
                                 spacer().modifier(
                                     Modifier::new()
-                                        .size(Dp(f64::from(bar_w)), Dp(14.0))
-                                        .padding_all(Dp(2.0))
+                                        .size(Dp(f64::from(bar_w) + 2.0), Dp(8.0))
+                                        .padding_all(Dp(1.0))
                                         .background(bar_color),
                                 );
                             });
@@ -175,16 +188,16 @@ fn dense_layout_row(row_index: usize, active_tick: State<Option<u64>>, label_col
 }
 
 #[tessera]
-fn dense_layout_scene() {
-    let row_states: [State<Option<u64>>; GRID_ROWS] =
+fn partial_update_scene() {
+    let row_states: [State<Option<u64>>; PARTIAL_ROWS] =
         std::array::from_fn(|r| remember(|| (r == 0).then_some(0_u64)));
     launch_once(async move {
         let mut frame_count = 0_u64;
         loop {
             let _ = with_frame_time(|now| now).await;
-            let prev_row = (frame_count as usize) % GRID_ROWS;
+            let prev_row = (frame_count as usize) % PARTIAL_ROWS;
             frame_count += 1;
-            let next_row = (frame_count as usize) % GRID_ROWS;
+            let next_row = (frame_count as usize) % PARTIAL_ROWS;
             row_states[prev_row].set(None);
             row_states[next_row].set(Some(frame_count));
         }
@@ -195,55 +208,43 @@ fn dense_layout_scene() {
     column()
         .modifier(Modifier::new().fill_max_size().padding_all(Dp(8.0)))
         .children(move || {
-            for r in 0..GRID_ROWS {
-                dense_layout_row(r, row_states[r], label_color);
+            for r in 0..PARTIAL_ROWS {
+                partial_update_row(r, row_states[r], label_color);
             }
         });
 }
 
 #[tessera]
-fn dense_boxes_row(row_index: usize, active_tick: State<Option<u64>>) {
-    let tick_opt = active_tick.get();
-    let (active_row, frame_count) = match tick_opt {
-        Some(t) => (row_index, t),
-        None => ((row_index + 1) % BOX_ROWS, 0),
-    };
-    row()
-        .modifier(Modifier::new().fill_max_width())
-        .children(move || {
-            for c in 0..BOX_COLS {
-                let color = rgb_color(box_color_rgb(row_index, c, active_row, frame_count));
-                spacer().modifier(
-                    Modifier::new()
-                        .size(Dp(72.0), Dp(56.0))
-                        .padding_all(Dp(3.0))
-                        .background(color),
-                );
-            }
-        });
-}
-
-#[tessera]
-fn dense_boxes_scene() {
-    let row_states: [State<Option<u64>>; BOX_ROWS] =
-        std::array::from_fn(|r| remember(|| (r == 0).then_some(0_u64)));
+fn full_update_scene() {
+    let tick = remember(|| 0_u64);
     launch_once(async move {
         let mut frame_count = 0_u64;
         loop {
             let _ = with_frame_time(|now| now).await;
-            let prev_row = (frame_count as usize) % BOX_ROWS;
             frame_count += 1;
-            let next_row = (frame_count as usize) % BOX_ROWS;
-            row_states[prev_row].set(None);
-            row_states[next_row].set(Some(frame_count));
+            tick.set(frame_count);
         }
     });
 
+    let current_tick = tick.get();
     column()
         .modifier(Modifier::new().fill_max_size().padding_all(Dp(8.0)))
         .children(move || {
-            for r in 0..BOX_ROWS {
-                dense_boxes_row(r, row_states[r]);
+            for r in 0..FULL_ROWS {
+                row()
+                    .modifier(Modifier::new().fill_max_width())
+                    .children(move || {
+                        for c in 0..FULL_COLS {
+                            let w = full_box_width(r, c, current_tick);
+                            let color = rgb_color(full_box_color_rgb(r, c, current_tick));
+                            spacer().modifier(
+                                Modifier::new()
+                                    .size(Dp(f64::from(w) + 4.0), Dp(24.0))
+                                    .padding_all(Dp(2.0))
+                                    .background(color),
+                            );
+                        }
+                    });
             }
         });
 }

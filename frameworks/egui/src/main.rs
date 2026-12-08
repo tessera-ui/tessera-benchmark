@@ -4,10 +4,11 @@
 use std::hint::black_box;
 
 use bench_common::{
-    AdapterCli, BOX_COLS, BOX_ROWS, CountingAllocator, FRAME_STEP, FrameworkReport, GRID_COLS,
-    GRID_ROWS, LIST_ITEMS, LIST_ROW_PX, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
-    ScenarioResult, box_color_rgb, card_bar_color_rgb, card_bar_width, card_value,
-    list_row_bar_width, list_row_color_rgb, measure_scenario,
+    AdapterCli, CountingAllocator, FRAME_STEP, FULL_COLS, FULL_ROWS, FrameworkReport, LIST_ITEMS,
+    LIST_ROW_PX, PARTIAL_COLS, PARTIAL_ROWS, RunConfig, SCROLL_SPEED_PX_PER_SECOND, Scenario,
+    ScenarioResult, full_box_color_rgb, full_box_width, list_row_badge_color_rgb,
+    list_row_bar_width, list_row_color_rgb, list_row_sub_bar_width, list_row_sub_color_rgb,
+    measure_scenario, partial_bar_color_rgb, partial_bar_width, partial_card_value,
 };
 use clap::Parser;
 use egui::{Color32, Context, Frame, Margin, Pos2, RawInput, Rect, ScrollArea, Vec2};
@@ -56,11 +57,11 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                 Scenario::ScrollList => {
                     draw_scroll_list(ui, config.viewport.1 as f64, elapsed_secs);
                 }
-                Scenario::DenseLayout => {
-                    draw_dense_layout(ui, frame_index);
+                Scenario::PartialUpdate => {
+                    draw_partial_update(ui, frame_index);
                 }
-                Scenario::DenseBoxes => {
-                    draw_dense_boxes(ui, frame_index);
+                Scenario::FullUpdate => {
+                    draw_full_update(ui, frame_index);
                 }
                 Scenario::Idle => {
                     draw_idle(ui);
@@ -87,20 +88,44 @@ fn draw_scroll_list(ui: &mut egui::Ui, viewport_height_px: f64, elapsed_secs: f6
                 .vertical_scroll_offset(offset)
                 .show_rows(ui, LIST_ROW_PX as f32, LIST_ITEMS, |ui, row_range| {
                     for index in row_range {
+                        let [br, bg, bb] = list_row_badge_color_rgb(index);
                         let bar_w = list_row_bar_width(index);
                         let [r, g, b] = list_row_color_rgb(index);
+                        let sub_w = list_row_sub_bar_width(index);
+                        let [sr, sg, sb] = list_row_sub_color_rgb(index);
                         ui.allocate_ui_with_layout(
                             Vec2::new(1200.0, LIST_ROW_PX as f32),
                             egui::Layout::left_to_right(egui::Align::Center),
                             |ui| {
-                                let (rect, _) = ui.allocate_exact_size(
-                                    Vec2::new(bar_w + 12.0, 24.0),
+                                ui.add_space(6.0);
+                                let (badge_rect, _) = ui.allocate_exact_size(
+                                    Vec2::new(18.0, 18.0),
                                     egui::Sense::empty(),
                                 );
                                 ui.painter().rect_filled(
-                                    rect.shrink(6.0),
+                                    badge_rect.shrink(2.0),
+                                    0.0,
+                                    Color32::from_rgb(br, bg, bb),
+                                );
+
+                                let (bar_rect, _) = ui.allocate_exact_size(
+                                    Vec2::new(bar_w + 4.0, 16.0),
+                                    egui::Sense::empty(),
+                                );
+                                ui.painter().rect_filled(
+                                    bar_rect.shrink(2.0),
                                     0.0,
                                     Color32::from_rgb(r, g, b),
+                                );
+
+                                let (sub_rect, _) = ui.allocate_exact_size(
+                                    Vec2::new(sub_w + 4.0, 14.0),
+                                    egui::Sense::empty(),
+                                );
+                                ui.painter().rect_filled(
+                                    sub_rect.shrink(2.0),
+                                    0.0,
+                                    Color32::from_rgb(sr, sg, sb),
                                 );
                             },
                         );
@@ -109,8 +134,8 @@ fn draw_scroll_list(ui: &mut egui::Ui, viewport_height_px: f64, elapsed_secs: f6
         });
 }
 
-fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
-    let active_row = (tick as usize) % GRID_ROWS;
+fn draw_partial_update(ui: &mut egui::Ui, tick: u64) {
+    let active_row = (tick as usize) % PARTIAL_ROWS;
     let label_color = Color32::from_rgb(200, 204, 212);
     egui::CentralPanel::default()
         .frame(
@@ -120,33 +145,33 @@ fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
         )
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing = Vec2::ZERO;
-            for r in 0..GRID_ROWS {
+            for r in 0..PARTIAL_ROWS {
                 ui.horizontal(|ui| {
-                    for c in 0..GRID_COLS {
-                        let val = card_value(r, c, active_row, tick);
-                        let bar_w = card_bar_width(val);
-                        let [br, bg, bb] = card_bar_color_rgb(val);
+                    for c in 0..PARTIAL_COLS {
+                        let val = partial_card_value(r, c, active_row, tick);
+                        let bar_w = partial_bar_width(val);
+                        let [br, bg, bb] = partial_bar_color_rgb(val);
                         Frame::new()
                             .fill(Color32::from_rgb(245, 245, 248))
-                            .corner_radius(6.0)
-                            .outer_margin(Margin::same(4))
-                            .inner_margin(Margin::same(6))
+                            .corner_radius(4.0)
+                            .outer_margin(Margin::same(2))
+                            .inner_margin(Margin::same(3))
                             .show(ui, |ui| {
-                                ui.set_min_size(Vec2::new(128.0, 38.0));
-                                ui.set_max_size(Vec2::new(128.0, 38.0));
+                                ui.set_min_size(Vec2::new(68.0, 14.0));
+                                ui.set_max_size(Vec2::new(68.0, 14.0));
                                 ui.vertical(|ui| {
                                     let (label_rect, _) = ui.allocate_exact_size(
-                                        Vec2::new(84.0, 10.0),
+                                        Vec2::new(36.0, 4.0),
                                         egui::Sense::empty(),
                                     );
                                     ui.painter().rect_filled(label_rect, 0.0, label_color);
 
                                     let (bar_rect, _) = ui.allocate_exact_size(
-                                        Vec2::new(bar_w, 14.0),
+                                        Vec2::new(bar_w + 2.0, 8.0),
                                         egui::Sense::empty(),
                                     );
                                     ui.painter().rect_filled(
-                                        bar_rect.shrink(2.0),
+                                        bar_rect.shrink(1.0),
                                         0.0,
                                         Color32::from_rgb(br, bg, bb),
                                     );
@@ -158,8 +183,7 @@ fn draw_dense_layout(ui: &mut egui::Ui, tick: u64) {
         });
 }
 
-fn draw_dense_boxes(ui: &mut egui::Ui, tick: u64) {
-    let active_row = (tick as usize) % BOX_ROWS;
+fn draw_full_update(ui: &mut egui::Ui, tick: u64) {
     egui::CentralPanel::default()
         .frame(
             Frame::new()
@@ -168,14 +192,17 @@ fn draw_dense_boxes(ui: &mut egui::Ui, tick: u64) {
         )
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing = Vec2::ZERO;
-            for r in 0..BOX_ROWS {
+            for r in 0..FULL_ROWS {
                 ui.horizontal(|ui| {
-                    for c in 0..BOX_COLS {
-                        let [cr, cg, cb] = box_color_rgb(r, c, active_row, tick);
-                        let (rect, _) =
-                            ui.allocate_exact_size(Vec2::new(72.0, 56.0), egui::Sense::empty());
+                    for c in 0..FULL_COLS {
+                        let w = full_box_width(r, c, tick);
+                        let [cr, cg, cb] = full_box_color_rgb(r, c, tick);
+                        let (rect, _) = ui.allocate_exact_size(
+                            Vec2::new(w + 4.0, 24.0),
+                            egui::Sense::empty(),
+                        );
                         ui.painter().rect_filled(
-                            rect.shrink(3.0),
+                            rect.shrink(2.0),
                             0.0,
                             Color32::from_rgb(cr, cg, cb),
                         );

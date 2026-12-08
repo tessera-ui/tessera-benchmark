@@ -19,52 +19,87 @@ pub const FRAME_STEP: Duration = Duration::from_nanos(16_666_667);
 pub const DEFAULT_WIDTH: u32 = 1280;
 pub const DEFAULT_HEIGHT: u32 = 800;
 
-/// Canonical `scroll_list` workload constants.
+/// Canonical `scroll_list` workload constants (6,000 rows, 3 sub-elements/row).
 pub const LIST_ITEMS: usize = 6_000;
-pub const LIST_ROW_PX: f64 = 24.0;
-pub const SCROLL_SPEED_PX_PER_SECOND: f64 = 72.0;
+pub const LIST_ROW_PX: f64 = 32.0;
+pub const SCROLL_SPEED_PX_PER_SECOND: f64 = 96.0;
 
-/// Canonical `dense_layout` workload constants (with text).
-pub const GRID_ROWS: usize = 12;
-pub const GRID_COLS: usize = 8;
+/// Canonical `partial_update` workload constants:
+/// 512 nested rounded cards (`32x16`, ~2,600 nodes) fully visible in 1280x800;
+/// 1 row (16 cards, ~3.1% of tree) updated per frame.
+pub const PARTIAL_ROWS: usize = 32;
+pub const PARTIAL_COLS: usize = 16;
 
-/// Canonical `dense_boxes` workload constants (zero text: pure layout + draw).
-pub const BOX_ROWS: usize = 12;
-pub const BOX_COLS: usize = 16;
+/// Canonical `full_update` workload constants:
+/// 1,280 boxes (`32x40`) fully visible in 1280x800;
+/// ALL 1,280 boxes change width and color every frame (full build + layout + paint).
+pub const FULL_ROWS: usize = 32;
+pub const FULL_COLS: usize = 40;
 
-/// Deterministic row label used by every framework in `scroll_list`.
+/// Deterministic value used by every framework in `partial_update`.
 #[inline]
-pub fn format_list_row(index: usize) -> String {
-    format!(
-        "Row {index:04} | item {:08x}",
-        (index as u32).wrapping_mul(2_654_435_761)
-    )
-}
-
-/// Deterministic card value used by every framework in `dense_layout`.
-#[inline]
-pub fn card_value(row: usize, col: usize, active_row: usize, tick: u64) -> u64 {
+pub fn partial_card_value(row: usize, col: usize, active_row: usize, tick: u64) -> u64 {
     let row_val = if row == active_row { tick } else { row as u64 };
     row_val.wrapping_mul(31).wrapping_add(col as u64)
 }
 
-/// Deterministic RGB color (`0xRRGGBB`) for a box in `dense_boxes`.
+/// Deterministic dynamic bar width in logical pixels (`12..=64`) for a card in `partial_update`.
 #[inline]
-pub fn box_color_rgb(row: usize, col: usize, active_row: usize, tick: u64) -> [u8; 3] {
-    let v = card_value(row, col, active_row, tick);
+pub fn partial_bar_width(val: u64) -> f32 {
+    12.0 + (val % 53) as f32
+}
+
+/// Deterministic dynamic bar RGB color for a card in `partial_update`.
+#[inline]
+pub fn partial_bar_color_rgb(val: u64) -> [u8; 3] {
+    let r = 75 + ((val.wrapping_mul(41)) % 140) as u8;
+    let g = 95 + ((val.wrapping_mul(67)) % 125) as u8;
+    let b = 120 + ((val.wrapping_mul(101)) % 115) as u8;
+    [r, g, b]
+}
+
+/// Deterministic per-frame value for every box in `full_update` (100% dirty every frame).
+#[inline]
+fn full_box_value(row: usize, col: usize, tick: u64) -> u64 {
+    tick.wrapping_mul(31)
+        .wrapping_add((row as u64).wrapping_mul(17))
+        .wrapping_add(col as u64)
+}
+
+/// Deterministic dynamic width (`20..=27` px, inner box without 2px margin) for `full_update`.
+/// Max outer cell width is `27 + 4 = 31` px (`31 * 40 = 1240 <= 1264` usable width).
+#[inline]
+pub fn full_box_width(row: usize, col: usize, tick: u64) -> f32 {
+    20.0 + (full_box_value(row, col, tick) % 8) as f32
+}
+
+/// Deterministic RGB color for every box in `full_update`.
+#[inline]
+pub fn full_box_color_rgb(row: usize, col: usize, tick: u64) -> [u8; 3] {
+    let v = full_box_value(row, col, tick);
     let r = 80 + ((v.wrapping_mul(37)) % 140) as u8;
     let g = 90 + ((v.wrapping_mul(73)) % 130) as u8;
     let b = 110 + ((v.wrapping_mul(113)) % 120) as u8;
     [r, g, b]
 }
 
-/// Deterministic bar width in logical pixels for a row in text-free `scroll_list`.
+/// Deterministic badge RGB color for a row in `scroll_list`.
+#[inline]
+pub fn list_row_badge_color_rgb(index: usize) -> [u8; 3] {
+    let v = (index as u64).wrapping_mul(1_140_071_481_932_319_8485);
+    let r = 90 + ((v >> 12) % 130) as u8;
+    let g = 100 + ((v >> 20) % 120) as u8;
+    let b = 125 + ((v >> 28) % 110) as u8;
+    [r, g, b]
+}
+
+/// Deterministic primary bar width (`80..=479` px) for a row in `scroll_list`.
 #[inline]
 pub fn list_row_bar_width(index: usize) -> f32 {
     80.0 + ((index.wrapping_mul(37)) % 400) as f32
 }
 
-/// Deterministic RGB color for a row's indicator bar in text-free `scroll_list`.
+/// Deterministic primary bar RGB color for a row in `scroll_list`.
 #[inline]
 pub fn list_row_color_rgb(index: usize) -> [u8; 3] {
     let v = (index as u64).wrapping_mul(2_654_435_761);
@@ -74,18 +109,19 @@ pub fn list_row_color_rgb(index: usize) -> [u8; 3] {
     [r, g, b]
 }
 
-/// Deterministic dynamic bar width in logical pixels for a card in text-free `dense_layout`.
+/// Deterministic secondary bar width (`40..=199` px) for a row in `scroll_list`.
 #[inline]
-pub fn card_bar_width(val: u64) -> f32 {
-    24.0 + (val % 96) as f32
+pub fn list_row_sub_bar_width(index: usize) -> f32 {
+    40.0 + ((index.wrapping_mul(53)) % 160) as f32
 }
 
-/// Deterministic dynamic bar RGB color for a card in text-free `dense_layout`.
+/// Deterministic secondary bar RGB color for a row in `scroll_list`.
 #[inline]
-pub fn card_bar_color_rgb(val: u64) -> [u8; 3] {
-    let r = 75 + ((val.wrapping_mul(41)) % 140) as u8;
-    let g = 95 + ((val.wrapping_mul(67)) % 125) as u8;
-    let b = 120 + ((val.wrapping_mul(101)) % 115) as u8;
+pub fn list_row_sub_color_rgb(index: usize) -> [u8; 3] {
+    let v = (index as u64).wrapping_mul(2_246_822_519);
+    let r = 135 + ((v >> 8) % 80) as u8;
+    let g = 145 + ((v >> 16) % 75) as u8;
+    let b = 160 + ((v >> 24) % 70) as u8;
     [r, g, b]
 }
 
@@ -93,29 +129,29 @@ pub fn card_bar_color_rgb(val: u64) -> [u8; 3] {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, ValueEnum, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Scenario {
-    /// 6,000-row virtualized list scrolling continuously at 72 px/s.
+    /// 6,000-row virtualized list (3 elements/row) scrolling continuously at 96 px/s.
     ScrollList,
-    /// 96-card (`12x8`) nested dashboard (text-free); 1 row (8 cards) updated/frame.
-    DenseLayout,
-    /// 192-box (`12x16`) nested colored grid with ZERO text; 1 row (16 boxes) updated/frame.
-    DenseBoxes,
-    /// Static full-screen white background with zero mutations.
+    /// 512 nested rounded cards (`32x16`); 1 row (16 cards, ~3.1%) updated per frame.
+    PartialUpdate,
+    /// 1,280 boxes (`32x40`); all 1,280 boxes change width and color every frame.
+    FullUpdate,
+    /// Static full-screen white background (steady-state Live Heap KiB baseline).
     Idle,
 }
 
 impl Scenario {
     pub const ALL: [Self; 4] = [
         Self::ScrollList,
-        Self::DenseLayout,
-        Self::DenseBoxes,
+        Self::PartialUpdate,
+        Self::FullUpdate,
         Self::Idle,
     ];
 
     pub const fn id(self) -> &'static str {
         match self {
             Self::ScrollList => "scroll_list",
-            Self::DenseLayout => "dense_layout",
-            Self::DenseBoxes => "dense_boxes",
+            Self::PartialUpdate => "partial_update",
+            Self::FullUpdate => "full_update",
             Self::Idle => "idle",
         }
     }
