@@ -319,13 +319,14 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                 match scenario {
                     Scenario::ScrollList => {
                         if let Some(state) = scroll_state {
+                            // Negative delta scrolls forward (down) in Cranpose LazyListState.
                             let delta = if current_scroll + scroll_step >= range {
-                                let reset = -current_scroll;
+                                let reset = current_scroll;
                                 current_scroll = 0.0;
                                 reset
                             } else {
                                 current_scroll += scroll_step;
-                                scroll_step
+                                -scroll_step
                             };
                             state.dispatch_scroll_delta(delta);
                         }
