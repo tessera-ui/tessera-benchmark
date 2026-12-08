@@ -90,16 +90,25 @@ fn BenchApp() -> impl IntoElement {
             )
             .into_element(),
         Scenario::DenseLayout => {
-            let tick = signal(0_u64);
+            let row_signals: [_; GRID_ROWS] =
+                std::array::from_fn(|r| signal((r == 0).then_some(0_u64)));
+            let frame_counter = std::cell::Cell::new(0_u64);
             let mut root = view()
                 .size_full()
                 .bg(rgb(0xffffff))
                 .p(px(8.0))
                 .flex_col()
                 .on_press(move || {
-                    tick.set(tick.get().wrapping_add(1));
+                    let prev_t = frame_counter.get();
+                    let prev_row = (prev_t as usize) % GRID_ROWS;
+                    let next_t = prev_t.wrapping_add(1);
+                    let next_row = (next_t as usize) % GRID_ROWS;
+                    frame_counter.set(next_t);
+                    row_signals[prev_row].set(None);
+                    row_signals[next_row].set(Some(next_t));
                 });
             for r in 0..GRID_ROWS {
+                let row_sig = row_signals[r];
                 let mut row_el = view().w_full().flex_row();
                 for c in 0..GRID_COLS {
                     let card = view().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
@@ -113,15 +122,19 @@ fn BenchApp() -> impl IntoElement {
                             .child(
                                 view()
                                     .w(move || {
-                                        let t = tick.get();
-                                        let active_row = (t as usize) % GRID_ROWS;
+                                        let (active_row, t) = match row_sig.get() {
+                                            Some(t) => (r, t),
+                                            None => ((r + 1) % GRID_ROWS, 0),
+                                        };
                                         px(card_bar_width(card_value(r, c, active_row, t)))
                                     })
                                     .h(px(14.0))
                                     .p(px(2.0))
                                     .child(view().size_full().bg(move || {
-                                        let t = tick.get();
-                                        let active_row = (t as usize) % GRID_ROWS;
+                                        let (active_row, t) = match row_sig.get() {
+                                            Some(t) => (r, t),
+                                            None => ((r + 1) % GRID_ROWS, 0),
+                                        };
                                         let [br, bg, bb] =
                                             card_bar_color_rgb(card_value(r, c, active_row, t));
                                         rgb((u32::from(br) << 16)
@@ -137,16 +150,25 @@ fn BenchApp() -> impl IntoElement {
             root.into_element()
         }
         Scenario::DenseBoxes => {
-            let tick = signal(0_u64);
+            let row_signals: [_; BOX_ROWS] =
+                std::array::from_fn(|r| signal((r == 0).then_some(0_u64)));
+            let frame_counter = std::cell::Cell::new(0_u64);
             let mut root = view()
                 .size_full()
                 .bg(rgb(0xffffff))
                 .p(px(8.0))
                 .flex_col()
                 .on_press(move || {
-                    tick.set(tick.get().wrapping_add(1));
+                    let prev_t = frame_counter.get();
+                    let prev_row = (prev_t as usize) % BOX_ROWS;
+                    let next_t = prev_t.wrapping_add(1);
+                    let next_row = (next_t as usize) % BOX_ROWS;
+                    frame_counter.set(next_t);
+                    row_signals[prev_row].set(None);
+                    row_signals[next_row].set(Some(next_t));
                 });
             for r in 0..BOX_ROWS {
+                let row_sig = row_signals[r];
                 let mut row_el = view().w_full().flex_row();
                 for c in 0..BOX_COLS {
                     let cell =
@@ -155,8 +177,10 @@ fn BenchApp() -> impl IntoElement {
                             .h(px(56.0))
                             .p(px(3.0))
                             .child(view().size_full().bg(move || {
-                                let t = tick.get();
-                                let active_row = (t as usize) % BOX_ROWS;
+                                let (active_row, t) = match row_sig.get() {
+                                    Some(t) => (r, t),
+                                    None => ((r + 1) % BOX_ROWS, 0),
+                                };
                                 let [cr, cg, cb] = box_color_rgb(r, c, active_row, t);
                                 let hex =
                                     (u32::from(cr) << 16) | (u32::from(cg) << 8) | u32::from(cb);
