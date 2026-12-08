@@ -241,23 +241,55 @@ fn print_suite_tables(suite: &SuiteReport, scenarios: &[Scenario]) {
 
     for &scenario in scenarios {
         println!("\n=== {} ===", scenario.id());
+        if scenario == Scenario::Idle {
+            println!("{:<12} {:>14}", "Framework", "Live Heap KiB");
+            println!("{}", "-".repeat(28));
+            let mut rows: Vec<(&str, f64)> = suite
+                .frameworks
+                .iter()
+                .filter_map(|fw| {
+                    fw.results
+                        .iter()
+                        .find(|r| r.scenario == scenario)
+                        .map(|r| (fw.framework.as_str(), r.live_heap_kib))
+                })
+                .collect();
+            rows.sort_by(|a, b| a.1.total_cmp(&b.1));
+            for (framework, live_heap_kib) in rows {
+                println!("{:<12} {:>14.1}", framework, live_heap_kib);
+            }
+            continue;
+        }
         println!(
             "{:<12} {:>12} {:>12} {:>12} {:>14} {:>14}",
             "Framework", "Median us/f", "p95 us/f", "Allocs/f", "Alloc KiB/f", "Live Heap KiB"
         );
         println!("{}", "-".repeat(82));
-        for fw in &suite.frameworks {
-            if let Some(r) = fw.results.iter().find(|r| r.scenario == scenario) {
-                println!(
-                    "{:<12} {:>12.2} {:>12.2} {:>12.1} {:>14.2} {:>14.1}",
-                    fw.framework,
-                    r.median_us,
-                    r.p95_us,
-                    r.allocs_per_frame,
-                    r.alloc_kib_per_frame,
-                    r.live_heap_kib,
-                );
-            }
+        let mut rows: Vec<(&str, &bench_common::ScenarioResult)> = suite
+            .frameworks
+            .iter()
+            .filter_map(|fw| {
+                fw.results
+                    .iter()
+                    .find(|r| r.scenario == scenario)
+                    .map(|r| (fw.framework.as_str(), r))
+            })
+            .collect();
+        rows.sort_by(|a, b| {
+            a.1.median_us
+                .unwrap_or(f64::INFINITY)
+                .total_cmp(&b.1.median_us.unwrap_or(f64::INFINITY))
+        });
+        for (framework, r) in rows {
+            println!(
+                "{:<12} {:>12.2} {:>12.2} {:>12.1} {:>14.2} {:>14.1}",
+                framework,
+                r.median_us.unwrap_or_default(),
+                r.p95_us.unwrap_or_default(),
+                r.allocs_per_frame.unwrap_or_default(),
+                r.alloc_kib_per_frame.unwrap_or_default(),
+                r.live_heap_kib,
+            );
         }
     }
 }

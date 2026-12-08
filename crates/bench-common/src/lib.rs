@@ -176,18 +176,24 @@ pub struct RunConfig {
 pub struct ScenarioResult {
     pub scenario: Scenario,
     pub measured_frames: u32,
-    /// Primary metric: median CPU frame time in microseconds.
-    pub median_us: f64,
-    /// 95th-percentile sample CPU frame time in microseconds.
-    pub p95_us: f64,
-    /// Minimum sample CPU frame time in microseconds.
-    pub min_us: f64,
-    /// Maximum sample CPU frame time in microseconds.
-    pub max_us: f64,
-    /// Mean Rust heap allocations per frame.
-    pub allocs_per_frame: f64,
-    /// Mean Rust heap bytes allocated per frame (KiB).
-    pub alloc_kib_per_frame: f64,
+    /// Primary metric: median CPU frame time in microseconds (omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub median_us: Option<f64>,
+    /// 95th-percentile sample CPU frame time in microseconds (omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub p95_us: Option<f64>,
+    /// Minimum sample CPU frame time in microseconds (omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_us: Option<f64>,
+    /// Maximum sample CPU frame time in microseconds (omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_us: Option<f64>,
+    /// Mean Rust heap allocations per frame (omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub allocs_per_frame: Option<f64>,
+    /// Mean Rust heap bytes allocated per frame (KiB, omitted for `idle`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alloc_kib_per_frame: Option<f64>,
     /// Steady-state live Rust heap bytes (KiB) at end of measurement.
     pub live_heap_kib: f64,
 }
@@ -254,6 +260,22 @@ pub fn measure_scenario(
         step_batch(config.warmup_frames);
     }
 
+    // `idle` only measures steady-state empty-app live heap.
+    if scenario == Scenario::Idle {
+        let snapshot = AllocSnapshot::capture();
+        return ScenarioResult {
+            scenario,
+            measured_frames: 0,
+            median_us: None,
+            p95_us: None,
+            min_us: None,
+            max_us: None,
+            allocs_per_frame: None,
+            alloc_kib_per_frame: None,
+            live_heap_kib: snapshot.live_bytes as f64 / 1024.0,
+        };
+    }
+
     let mut sample_us = Vec::with_capacity(config.samples);
     let mut total_allocs: usize = 0;
     let mut total_alloc_bytes: usize = 0;
@@ -283,12 +305,12 @@ pub fn measure_scenario(
     ScenarioResult {
         scenario,
         measured_frames,
-        median_us: percentile(&sample_us, 0.50),
-        p95_us: percentile(&sample_us, 0.95),
-        min_us: *sample_us.first().unwrap_or(&0.0),
-        max_us: *sample_us.last().unwrap_or(&0.0),
-        allocs_per_frame: total_allocs as f64 / measured_frames_f64,
-        alloc_kib_per_frame: total_alloc_bytes as f64 / 1024.0 / measured_frames_f64,
+        median_us: Some(percentile(&sample_us, 0.50)),
+        p95_us: Some(percentile(&sample_us, 0.95)),
+        min_us: Some(*sample_us.first().unwrap_or(&0.0)),
+        max_us: Some(*sample_us.last().unwrap_or(&0.0)),
+        allocs_per_frame: Some(total_allocs as f64 / measured_frames_f64),
+        alloc_kib_per_frame: Some(total_alloc_bytes as f64 / 1024.0 / measured_frames_f64),
         live_heap_kib: end_live_bytes as f64 / 1024.0,
     }
 }

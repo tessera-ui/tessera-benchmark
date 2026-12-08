@@ -11,8 +11,9 @@ use bench_common::{
 };
 use clap::Parser;
 use gpui::{
-    Bounds, Context, Render, TestAppContext, UniformListScrollHandle, Window, WindowBounds,
-    WindowOptions, div, point, prelude::*, px, rgb, size, uniform_list,
+    Bounds, Context, Entity, Render, StyleRefinement, TestAppContext, UniformListScrollHandle,
+    Window, WindowBounds, WindowOptions, div, point, prelude::*, px, relative, rgb, size,
+    uniform_list,
 };
 
 #[global_allocator]
@@ -22,10 +23,82 @@ fn rgb_hex([r, g, b]: [u8; 3]) -> u32 {
     (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b)
 }
 
+struct DenseLayoutRowView {
+    row_index: usize,
+    active_tick: Option<u64>,
+}
+
+impl Render for DenseLayoutRowView {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let r = self.row_index;
+        let (active_row, tick) = match self.active_tick {
+            Some(t) => (r, t),
+            None => ((r + 1) % GRID_ROWS, 0),
+        };
+        div()
+            .w_full()
+            .h(px(58.0))
+            .flex()
+            .flex_row()
+            .children((0..GRID_COLS).map(move |c| {
+                let val = card_value(r, c, active_row, tick);
+                let bar_w = card_bar_width(val);
+                let bar_hex = rgb_hex(card_bar_color_rgb(val));
+                div().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
+                    div()
+                        .size_full()
+                        .bg(rgb(0xf5f5f8))
+                        .rounded(px(6.0))
+                        .p(px(6.0))
+                        .flex()
+                        .flex_col()
+                        .child(div().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
+                        .child(
+                            div()
+                                .w(px(bar_w))
+                                .h(px(14.0))
+                                .p(px(2.0))
+                                .child(div().size_full().bg(rgb(bar_hex))),
+                        ),
+                )
+            }))
+    }
+}
+
+struct DenseBoxesRowView {
+    row_index: usize,
+    active_tick: Option<u64>,
+}
+
+impl Render for DenseBoxesRowView {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let r = self.row_index;
+        let (active_row, tick) = match self.active_tick {
+            Some(t) => (r, t),
+            None => ((r + 1) % BOX_ROWS, 0),
+        };
+        div()
+            .w_full()
+            .h(px(56.0))
+            .flex()
+            .flex_row()
+            .children((0..BOX_COLS).map(move |c| {
+                let hex = rgb_hex(box_color_rgb(r, c, active_row, tick));
+                div()
+                    .w(px(72.0))
+                    .h(px(56.0))
+                    .p(px(3.0))
+                    .child(div().size_full().bg(rgb(hex)))
+            }))
+    }
+}
+
 struct BenchView {
     scenario: Scenario,
     scroll: UniformListScrollHandle,
     tick: u64,
+    layout_rows: Vec<Entity<DenseLayoutRowView>>,
+    box_rows: Vec<Entity<DenseBoxesRowView>>,
 }
 
 impl Render for BenchView {
@@ -60,71 +133,33 @@ impl Render for BenchView {
                 )
                 .into_any_element(),
 
-            Scenario::DenseLayout => {
-                let tick = self.tick;
-                let active_row = (tick as usize) % GRID_ROWS;
-                div()
-                    .size_full()
-                    .bg(rgb(0xffffff))
-                    .p(px(8.0))
-                    .flex()
-                    .flex_col()
-                    .children((0..GRID_ROWS).map(|r| {
-                        div()
-                            .w_full()
-                            .flex()
-                            .flex_row()
-                            .children((0..GRID_COLS).map(move |c| {
-                                let val = card_value(r, c, active_row, tick);
-                                let bar_w = card_bar_width(val);
-                                let bar_hex = rgb_hex(card_bar_color_rgb(val));
-                                div().w(px(148.0)).h(px(58.0)).p(px(4.0)).child(
-                                    div()
-                                        .size_full()
-                                        .bg(rgb(0xf5f5f8))
-                                        .rounded(px(6.0))
-                                        .p(px(6.0))
-                                        .flex()
-                                        .flex_col()
-                                        .child(div().w(px(84.0)).h(px(10.0)).bg(rgb(0xc8ccd4)))
-                                        .child(
-                                            div()
-                                                .w(px(bar_w))
-                                                .h(px(14.0))
-                                                .p(px(2.0))
-                                                .child(div().size_full().bg(rgb(bar_hex))),
-                                        ),
-                                )
-                            }))
-                    }))
-                    .into_any_element()
-            }
+            Scenario::DenseLayout => div()
+                .size_full()
+                .bg(rgb(0xffffff))
+                .p(px(8.0))
+                .flex()
+                .flex_col()
+                .children(self.layout_rows.iter().map(|row| {
+                    let mut style = StyleRefinement::default();
+                    style.size.width = Some(relative(1.0).into());
+                    style.size.height = Some(px(58.0).into());
+                    row.clone().cached(style)
+                }))
+                .into_any_element(),
 
-            Scenario::DenseBoxes => {
-                let tick = self.tick;
-                let active_row = (tick as usize) % BOX_ROWS;
-                div()
-                    .size_full()
-                    .bg(rgb(0xffffff))
-                    .p(px(8.0))
-                    .flex()
-                    .flex_col()
-                    .children((0..BOX_ROWS).map(|r| {
-                        div()
-                            .w_full()
-                            .flex()
-                            .flex_row()
-                            .children((0..BOX_COLS).map(move |c| {
-                                let hex = rgb_hex(box_color_rgb(r, c, active_row, tick));
-                                div()
-                                    .w(px(72.0))
-                                    .h(px(56.0))
-                                    .p(px(3.0))
-                                    .child(div().size_full().bg(rgb(hex)))
-                            }))
-                    }))
-                    .into_any_element()
-            }
+            Scenario::DenseBoxes => div()
+                .size_full()
+                .bg(rgb(0xffffff))
+                .p(px(8.0))
+                .flex()
+                .flex_col()
+                .children(self.box_rows.iter().map(|row| {
+                    let mut style = StyleRefinement::default();
+                    style.size.width = Some(relative(1.0).into());
+                    style.size.height = Some(px(56.0).into());
+                    row.clone().cached(style)
+                }))
+                .into_any_element(),
 
             Scenario::Idle => div().size_full().bg(rgb(0xffffff)).into_any_element(),
         }
@@ -167,10 +202,36 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                 ..Default::default()
             },
             |_window, cx| {
+                let layout_rows = if scenario == Scenario::DenseLayout {
+                    (0..GRID_ROWS)
+                        .map(|r| {
+                            cx.new(|_cx| DenseLayoutRowView {
+                                row_index: r,
+                                active_tick: (r == 0).then_some(0),
+                            })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let box_rows = if scenario == Scenario::DenseBoxes {
+                    (0..BOX_ROWS)
+                        .map(|r| {
+                            cx.new(|_cx| DenseBoxesRowView {
+                                row_index: r,
+                                active_tick: (r == 0).then_some(0),
+                            })
+                        })
+                        .collect()
+                } else {
+                    Vec::new()
+                };
                 cx.new(|_cx| BenchView {
                     scenario,
                     scroll: scroll_clone,
                     tick: 0,
+                    layout_rows,
+                    box_rows,
                 })
             },
         )
@@ -197,10 +258,37 @@ fn run_one(scenario: Scenario, config: RunConfig) -> ScenarioResult {
                     });
                     cx.run_until_parked();
                 }
-                Scenario::DenseLayout | Scenario::DenseBoxes => {
+                Scenario::DenseLayout => {
                     let _ = window.update(&mut cx, |view, _window, view_cx| {
+                        let prev_row = (view.tick as usize) % GRID_ROWS;
                         view.tick = view.tick.wrapping_add(1);
-                        view_cx.notify();
+                        let next_row = (view.tick as usize) % GRID_ROWS;
+                        let tick = view.tick;
+                        view.layout_rows[prev_row].update(view_cx, |row, row_cx| {
+                            row.active_tick = None;
+                            row_cx.notify();
+                        });
+                        view.layout_rows[next_row].update(view_cx, |row, row_cx| {
+                            row.active_tick = Some(tick);
+                            row_cx.notify();
+                        });
+                    });
+                    cx.run_until_parked();
+                }
+                Scenario::DenseBoxes => {
+                    let _ = window.update(&mut cx, |view, _window, view_cx| {
+                        let prev_row = (view.tick as usize) % BOX_ROWS;
+                        view.tick = view.tick.wrapping_add(1);
+                        let next_row = (view.tick as usize) % BOX_ROWS;
+                        let tick = view.tick;
+                        view.box_rows[prev_row].update(view_cx, |row, row_cx| {
+                            row.active_tick = None;
+                            row_cx.notify();
+                        });
+                        view.box_rows[next_row].update(view_cx, |row, row_cx| {
+                            row.active_tick = Some(tick);
+                            row_cx.notify();
+                        });
                     });
                     cx.run_until_parked();
                 }
