@@ -39,7 +39,7 @@ cargo run --release -- --framework tessera --framework egui --scenario dense-box
 
 | Framework | Median (`us/f`) | p95 (`us/f`) | Allocs/f | Alloc KiB/f | Live Heap (KiB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **`tessera` (`4.0.0` / PR #298)** | **44.08** | **47.85** | **157.4** | **29.36** | 1184.4 |
+| **`tessera` (`4.0.0@main`)** | **44.08** | **47.85** | **157.4** | **29.36** | 1184.4 |
 | `nsh` (`0.4.0`) | 63.99 | 92.04 | 407.1 | 104.05 | 8426.4 |
 | `gpui-fast` (`0.1.13`) | 65.89 | 66.44 | 164.4 | 67.21 | 3687.1 |
 | `gpui` (`0.3.11 gpui-pre`) | 124.17 | 124.83 | 223.0 | 170.68 | 3244.4 |
@@ -50,7 +50,7 @@ cargo run --release -- --framework tessera --framework egui --scenario dense-box
 | Framework | Median (`us/f`) | p95 (`us/f`) | Allocs/f | Alloc KiB/f | Live Heap (KiB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `nsh` (`0.4.0`) | **20.24** | **21.83** | **3.6** | **2.34** | 2422.3 |
-| **`tessera` (`4.0.0` / PR #298)** | **21.82** | **22.61** | 70.5 | 20.61 | 938.7 |
+| **`tessera` (`4.0.0@main`)** | **21.82** | **22.61** | 70.5 | 20.61 | 938.7 |
 | `gpui-fast` (`0.1.13`) | 46.96 | 49.50 | 100.5 | 52.52 | 4038.6 |
 | `egui` (`0.37.0`) | 53.03 | 53.21 | 194.2 | 68.19 | **372.6** |
 | `gpui` (`0.3.11 gpui-pre`) | 93.20 | 93.45 | 239.9 | 124.08 | 2465.7 |
@@ -60,7 +60,7 @@ cargo run --release -- --framework tessera --framework egui --scenario dense-box
 | Framework | Median (`us/f`) | p95 (`us/f`) | Allocs/f | Alloc KiB/f | Live Heap (KiB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `nsh` (`0.4.0`) | **85.39** | 106.32 | 374.7 | 92.73 | 8970.8 |
-| **`tessera` (`4.0.0` / PR #298)** | **97.57** | **101.97** | **157.7** | **42.71** | 2605.2 |
+| **`tessera` (`4.0.0@main`)** | **97.57** | **101.97** | **157.7** | **42.71** | 2605.2 |
 | `gpui-fast` (`0.1.13`) | 125.45 | 134.37 | 344.6 | 198.63 | 4082.6 |
 | `gpui` (`0.3.11 gpui-pre`) | 199.09 | 200.46 | 345.0 | 227.93 | 3497.5 |
 | `egui` (`0.37.0`) | 444.42 | 458.92 | 745.0 | 922.57 | **655.2** |
@@ -69,7 +69,7 @@ cargo run --release -- --framework tessera --framework egui --scenario dense-box
 
 | Framework | Live Heap (KiB) |
 | --- | ---: |
-| **`tessera` (`4.0.0` / PR #298)** | **147.7** |
+| **`tessera` (`4.0.0@main`)** | **147.7** |
 | `egui` (`0.37.0`) | 287.4 |
 | `nsh` (`0.4.0`) | 655.3 |
 | `gpui` (`0.3.11 gpui-pre`) | 2197.0 |
