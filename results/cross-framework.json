@@ -6,7 +6,7 @@
     800
   ],
   "warmup_frames": 60,
-  "samples": 30,
+  "samples": 60,
   "frames_per_sample": 60,
   "frameworks": [
     {
@@ -21,46 +21,40 @@
         800
       ],
       "warmup_frames": 60,
-      "samples": 30,
+      "samples": 60,
       "frames_per_sample": 60,
       "results": [
         {
           "scenario": "scroll_list",
-          "measured_frames": 1800,
-          "median_us": 17.916666666666668,
-          "p95_us": 19.680000000000003,
-          "min_us": 17.488333333333333,
-          "max_us": 21.006666666666668,
-          "allocs_per_frame": 70.47333333333333,
-          "alloc_kib_per_frame": 20.602386067708338,
-          "live_heap_kib": 1072.349609375
+          "measured_frames": 3600,
+          "median_us": 7.16,
+          "p95_us": 7.89,
+          "allocs_per_frame": 10.4,
+          "alloc_kib_per_frame": 3.8,
+          "live_heap_kib": 1000.9
         },
         {
-          "scenario": "dense_layout",
-          "measured_frames": 1800,
-          "median_us": 77.805,
-          "p95_us": 89.07833333333333,
-          "min_us": 74.78666666666666,
-          "max_us": 95.86,
-          "allocs_per_frame": 157.64888888888888,
-          "alloc_kib_per_frame": 42.69689670138889,
-          "live_heap_kib": 2731.0703125
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 86.95,
+          "p95_us": 94.38,
+          "allocs_per_frame": 5.0,
+          "alloc_kib_per_frame": 18.17,
+          "live_heap_kib": 8720.8
         },
         {
-          "scenario": "dense_boxes",
-          "measured_frames": 1800,
-          "median_us": 39.35,
-          "p95_us": 40.44166666666667,
-          "min_us": 38.85166666666667,
-          "max_us": 40.49,
-          "allocs_per_frame": 157.45,
-          "alloc_kib_per_frame": 29.357161458333337,
-          "live_heap_kib": 1308.7265625
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1014.59,
+          "p95_us": 1049.16,
+          "allocs_per_frame": 4.0,
+          "alloc_kib_per_frame": 11.52,
+          "live_heap_kib": 4527.7
         },
         {
           "scenario": "idle",
           "measured_frames": 0,
-          "live_heap_kib": 271.9453125
+          "live_heap_kib": 185.3
         }
       ]
     },
@@ -76,46 +70,40 @@
         800
       ],
       "warmup_frames": 60,
-      "samples": 30,
+      "samples": 60,
       "frames_per_sample": 60,
       "results": [
         {
           "scenario": "scroll_list",
-          "measured_frames": 1800,
-          "median_us": 88.77833333333334,
-          "p95_us": 95.52,
-          "min_us": 87.07,
-          "max_us": 97.715,
-          "allocs_per_frame": 239.9,
-          "alloc_kib_per_frame": 124.076953125,
-          "live_heap_kib": 2465.2412109375
+          "measured_frames": 3600,
+          "median_us": 116.79,
+          "p95_us": 121.5,
+          "allocs_per_frame": 300.6,
+          "alloc_kib_per_frame": 154.3,
+          "live_heap_kib": 2521.3
         },
         {
-          "scenario": "dense_layout",
-          "measured_frames": 1800,
-          "median_us": 183.70666666666665,
-          "p95_us": 201.5016666666667,
-          "min_us": 166.8466666666667,
-          "max_us": 204.1233333333333,
-          "allocs_per_frame": 345.0,
-          "alloc_kib_per_frame": 227.9296875,
-          "live_heap_kib": 3497.1123046875
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 596.61,
+          "p95_us": 620.73,
+          "allocs_per_frame": 507.0,
+          "alloc_kib_per_frame": 462.15,
+          "live_heap_kib": 10040.5
         },
         {
-          "scenario": "dense_boxes",
-          "measured_frames": 1800,
-          "median_us": 103.76,
-          "p95_us": 122.93666666666668,
-          "min_us": 102.06833333333334,
-          "max_us": 123.01333333333334,
-          "allocs_per_frame": 223.0,
-          "alloc_kib_per_frame": 170.6796875,
-          "live_heap_kib": 3243.9560546875
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1404.14,
+          "p95_us": 1456.49,
+          "allocs_per_frame": 1549.0,
+          "alloc_kib_per_frame": 1708.91,
+          "live_heap_kib": 8336.0
         },
         {
           "scenario": "idle",
           "measured_frames": 0,
-          "live_heap_kib": 2196.5029296875
+          "live_heap_kib": 2196.5
         }
       ]
     },
@@ -131,46 +119,40 @@
         800
       ],
       "warmup_frames": 60,
-      "samples": 30,
+      "samples": 60,
       "frames_per_sample": 60,
       "results": [
         {
           "scenario": "scroll_list",
-          "measured_frames": 1800,
-          "median_us": 46.03333333333333,
-          "p95_us": 51.763333333333335,
-          "min_us": 38.94833333333333,
-          "max_us": 52.64666666666666,
-          "allocs_per_frame": 104.23055555555555,
-          "alloc_kib_per_frame": 59.246796875,
-          "live_heap_kib": 4196.5615234375
+          "measured_frames": 3600,
+          "median_us": 49.7,
+          "p95_us": 53.38,
+          "allocs_per_frame": 110.3,
+          "alloc_kib_per_frame": 66.7,
+          "live_heap_kib": 4866.7
         },
         {
-          "scenario": "dense_layout",
-          "measured_frames": 1800,
-          "median_us": 115.62166666666668,
-          "p95_us": 123.3,
-          "min_us": 112.62833333333332,
-          "max_us": 123.30333333333331,
-          "allocs_per_frame": 343.69,
-          "alloc_kib_per_frame": 197.94057291666667,
-          "live_heap_kib": 4082.2177734375
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 269.82,
+          "p95_us": 276.73,
+          "allocs_per_frame": 499.9,
+          "alloc_kib_per_frame": 333.04,
+          "live_heap_kib": 9972.8
         },
         {
-          "scenario": "dense_boxes",
-          "measured_frames": 1800,
-          "median_us": 60.03333333333333,
-          "p95_us": 62.208333333333336,
-          "min_us": 59.045,
-          "max_us": 65.34666666666666,
-          "allocs_per_frame": 164.41666666666666,
-          "alloc_kib_per_frame": 67.20963541666667,
-          "live_heap_kib": 3686.6591796875
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1258.85,
+          "p95_us": 1300.29,
+          "allocs_per_frame": 2114.0,
+          "alloc_kib_per_frame": 2838.77,
+          "live_heap_kib": 7528.0
         },
         {
           "scenario": "idle",
           "measured_frames": 0,
-          "live_heap_kib": 2577.1630859375
+          "live_heap_kib": 2577.1
         }
       ]
     },
@@ -186,46 +168,40 @@
         800
       ],
       "warmup_frames": 60,
-      "samples": 30,
+      "samples": 60,
       "frames_per_sample": 60,
       "results": [
         {
           "scenario": "scroll_list",
-          "measured_frames": 1800,
-          "median_us": 37.663333333333334,
-          "p95_us": 39.365,
-          "min_us": 35.65833333333333,
-          "max_us": 46.80166666666666,
-          "allocs_per_frame": 194.2,
-          "alloc_kib_per_frame": 68.186328125,
-          "live_heap_kib": 372.17578125
+          "measured_frames": 3600,
+          "median_us": 30.18,
+          "p95_us": 31.23,
+          "allocs_per_frame": 109.3,
+          "alloc_kib_per_frame": 96.85,
+          "live_heap_kib": 360.4
         },
         {
-          "scenario": "dense_layout",
-          "measured_frames": 1800,
-          "median_us": 375.5016666666667,
-          "p95_us": 417.285,
-          "min_us": 238.22,
-          "max_us": 425.0,
-          "allocs_per_frame": 745.0,
-          "alloc_kib_per_frame": 922.568359375,
-          "live_heap_kib": 654.7421875
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 1139.53,
+          "p95_us": 1224.67,
+          "allocs_per_frame": 2167.0,
+          "alloc_kib_per_frame": 4125.08,
+          "live_heap_kib": 1765.0
         },
         {
-          "scenario": "dense_boxes",
-          "measured_frames": 1800,
-          "median_us": 119.16833333333334,
-          "p95_us": 120.66,
-          "min_us": 118.37333333333332,
-          "max_us": 122.42,
-          "allocs_per_frame": 261.0,
-          "alloc_kib_per_frame": 244.513671875,
-          "live_heap_kib": 630.7421875
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 311.09,
+          "p95_us": 347.97,
+          "allocs_per_frame": 115.0,
+          "alloc_kib_per_frame": 1356.97,
+          "live_heap_kib": 1121.0
         },
         {
           "scenario": "idle",
           "measured_frames": 0,
-          "live_heap_kib": 286.8359375
+          "live_heap_kib": 286.8
         }
       ]
     },
@@ -241,46 +217,236 @@
         800
       ],
       "warmup_frames": 60,
-      "samples": 30,
+      "samples": 60,
       "frames_per_sample": 60,
       "results": [
         {
           "scenario": "scroll_list",
-          "measured_frames": 1800,
-          "median_us": 15.288333333333334,
-          "p95_us": 16.436666666666667,
-          "min_us": 11.34,
-          "max_us": 18.043333333333333,
-          "allocs_per_frame": 3.006666666666667,
-          "alloc_kib_per_frame": 1.3074945746527775,
-          "live_heap_kib": 2488.669921875
+          "measured_frames": 3600,
+          "median_us": 11.59,
+          "p95_us": 12.16,
+          "allocs_per_frame": 4.0,
+          "alloc_kib_per_frame": 0.91,
+          "live_heap_kib": 3664.5
         },
         {
-          "scenario": "dense_layout",
-          "measured_frames": 1800,
-          "median_us": 73.25,
-          "p95_us": 95.65,
-          "min_us": 67.58166666666666,
-          "max_us": 97.70833333333331,
-          "allocs_per_frame": 374.73777777777775,
-          "alloc_kib_per_frame": 92.12172309027778,
-          "live_heap_kib": 8067.923828125
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 83.52,
+          "p95_us": 108.45,
+          "allocs_per_frame": 482.6,
+          "alloc_kib_per_frame": 134.69,
+          "live_heap_kib": 17663.8
         },
         {
-          "scenario": "dense_boxes",
-          "measured_frames": 1800,
-          "median_us": 61.723333333333336,
-          "p95_us": 84.81,
-          "min_us": 58.56166666666666,
-          "max_us": 91.71166666666666,
-          "allocs_per_frame": 406.8811111111111,
-          "alloc_kib_per_frame": 103.44814236111112,
-          "live_heap_kib": 6068.798828125
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1514.15,
+          "p95_us": 1701.6,
+          "allocs_per_frame": 7995.9,
+          "alloc_kib_per_frame": 4075.51,
+          "live_heap_kib": 12926.2
         },
         {
           "scenario": "idle",
           "measured_frames": 0,
-          "live_heap_kib": 654.740234375
+          "live_heap_kib": 654.7
+        }
+      ]
+    },
+    {
+      "framework": "iced",
+      "version": "0.14.2",
+      "stage_scope": "view + lazy + layout + quad draw recording (no GPU/tiny-skia, text-free)",
+      "text_shaping": "none (text-free UI workload)",
+      "os": "windows",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 60,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 3600,
+          "median_us": 21.24,
+          "p95_us": 24.06,
+          "allocs_per_frame": 465.0,
+          "alloc_kib_per_frame": 25.95,
+          "live_heap_kib": 41.8
+        },
+        {
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 214.4,
+          "p95_us": 226.4,
+          "allocs_per_frame": 3566.0,
+          "alloc_kib_per_frame": 188.41,
+          "live_heap_kib": 1012.2
+        },
+        {
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 245.96,
+          "p95_us": 248.84,
+          "allocs_per_frame": 5318.0,
+          "alloc_kib_per_frame": 318.96,
+          "live_heap_kib": 632.7
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 0,
+          "live_heap_kib": 1.6
+        }
+      ]
+    },
+    {
+      "framework": "xilem",
+      "version": "0.5.0",
+      "stage_scope": "view diff (memoize) + Masonry layout + imaging::record::Scene (no GPU, text-free)",
+      "text_shaping": "none (text-free UI workload)",
+      "os": "windows",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 60,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 3600,
+          "median_us": 19.93,
+          "p95_us": 22.8,
+          "allocs_per_frame": 53.5,
+          "alloc_kib_per_frame": 132.1,
+          "live_heap_kib": 854.9
+        },
+        {
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 770.02,
+          "p95_us": 812.57,
+          "allocs_per_frame": 668.3,
+          "alloc_kib_per_frame": 2149.36,
+          "live_heap_kib": 17247.8
+        },
+        {
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1626.27,
+          "p95_us": 1979.49,
+          "allocs_per_frame": 8351.1,
+          "alloc_kib_per_frame": 3605.77,
+          "live_heap_kib": 10888.2
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 0,
+          "live_heap_kib": 112.0
+        }
+      ]
+    },
+    {
+      "framework": "cranpose",
+      "version": "0.32.0",
+      "stage_scope": "recompose + layout + Scene update (no GPU, text-free)",
+      "text_shaping": "none (text-free UI workload)",
+      "os": "windows",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 60,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 3600,
+          "median_us": 10.34,
+          "p95_us": 11.13,
+          "allocs_per_frame": 9.9,
+          "alloc_kib_per_frame": 2.33,
+          "live_heap_kib": 392.7
+        },
+        {
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 67.68,
+          "p95_us": 83.19,
+          "allocs_per_frame": 10.9,
+          "alloc_kib_per_frame": 1.91,
+          "live_heap_kib": 3513.0
+        },
+        {
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 1256.6,
+          "p95_us": 1601.78,
+          "allocs_per_frame": 89.0,
+          "alloc_kib_per_frame": 196.55,
+          "live_heap_kib": 2425.2
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 0,
+          "live_heap_kib": 197.6
+        }
+      ]
+    },
+    {
+      "framework": "zgui",
+      "version": "0.1.0",
+      "stage_scope": "signals + Stylo CSS + layout + incremental paint/Scene (no GPU, text-free)",
+      "text_shaping": "none (text-free UI workload)",
+      "os": "windows",
+      "arch": "x86_64",
+      "viewport": [
+        1280,
+        800
+      ],
+      "warmup_frames": 60,
+      "samples": 60,
+      "frames_per_sample": 60,
+      "results": [
+        {
+          "scenario": "scroll_list",
+          "measured_frames": 3600,
+          "median_us": 97.73,
+          "p95_us": 106.55,
+          "allocs_per_frame": 859.4,
+          "alloc_kib_per_frame": 56.87,
+          "live_heap_kib": 3315.1
+        },
+        {
+          "scenario": "partial_update",
+          "measured_frames": 3600,
+          "median_us": 568.51,
+          "p95_us": 636.82,
+          "allocs_per_frame": 2298.7,
+          "alloc_kib_per_frame": 203.1,
+          "live_heap_kib": 95077.8
+        },
+        {
+          "scenario": "full_update",
+          "measured_frames": 3600,
+          "median_us": 17161.71,
+          "p95_us": 18902.8,
+          "allocs_per_frame": 109986.4,
+          "alloc_kib_per_frame": 6276.56,
+          "live_heap_kib": 36371.7
+        },
+        {
+          "scenario": "idle",
+          "measured_frames": 0,
+          "live_heap_kib": 664.6
         }
       ]
     }
