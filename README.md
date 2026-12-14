@@ -1,13 +1,13 @@
 # Tessera Benchmark
 
-Cross-platform, pure-CPU Stage 1 + Stage 2 headless benchmark suite comparing **Tessera**, **GPUI**, **GPUI-fast**, **egui**, **NSH**, **iced**, **Xilem**, **Cranpose**, and **zgui**.
+Cross-platform, pure-CPU Stage 1 + Stage 2 headless benchmark suite comparing **Tessera**, **GPUI**, **GPUI-fast**, **egui**, **NSH**, **iced**, **Xilem**, **Cranpose**, **zgui**, and **MyGo** (`1.0.0-beta.13`, Go).
 
 ## Methodology
 
 - **Single primary metric**: median CPU frame time (`us/frame`) at `1280x800` on a fixed 60 Hz virtual clock (60 warmup frames, 60 samples x 60 frames = 3,600 measured frames per active scenario).
 - **Stage 1 + Stage 2 aligned (zero GPU / zero VSync / zero software rasterization)**: every framework executes build/reconciliation, layout, and CPU draw-command / scene / mesh / mount-batch generation without opening an OS window or touching a GPU driver.
-- **Idiomatic per-row reactivity**: every retained-tree framework uses its idiomatic fine-grained reactivity (`tessera`: per-row `State` + instance replay, `gpui` & `gpui-fast`: per-row `Entity::cached`, `nsh`: reactive signals + shadow tree, `iced`: `lazy` row caching, `xilem`: `memoize` view diffing, `cranpose`: slot-table recomposition, `zgui`: signals + incremental paint, `egui`: immediate-mode redraw).
-- **Driver-free Rust heap diagnostics**: every adapter links the same lock-free `bench_common::CountingAllocator` (`#[global_allocator]` wrapping `std::alloc::System`), reporting `allocs/frame`, `alloc KiB/frame`, and steady-state `live heap KiB` without OS shared-page or GPU driver memory pollution.
+- **Idiomatic per-row reactivity**: every retained-tree framework uses its idiomatic fine-grained reactivity (`tessera`: per-row `State` + instance replay, `gpui` & `gpui-fast`: per-row `Entity::cached`, `nsh`: reactive signals + shadow tree, `iced`: `lazy` row caching, `xilem`: `memoize` view diffing, `cranpose`: slot-table recomposition, `zgui`: signals + incremental paint, `mygo`: signals + dynamic style bindings + incremental paint, `egui`: immediate-mode redraw).
+- **Driver-free heap diagnostics**: every Rust adapter links the same lock-free `bench_common::CountingAllocator` (`#[global_allocator]` wrapping `std::alloc::System`), and the Go adapter (`mygo`) captures `runtime.ReadMemStats` outside the timed batch window, reporting `allocs/frame`, `alloc KiB/frame`, and steady-state `live heap KiB` without OS shared-page or GPU driver memory pollution.
 - **100% text-free apples-to-apples workloads**: all four scenarios contain **zero text** so headless adapters with stub text engines and adapters with full font shapers are measured on an identical pure-UI workload.
 
 ## Scenarios
@@ -21,7 +21,7 @@ Cross-platform, pure-CPU Stage 1 + Stage 2 headless benchmark suite comparing **
 
 ## Usage
 
-Run all 9 frameworks and print the unified comparison tables:
+Run all 10 frameworks and print the unified comparison tables (requires Rust and Go 1.27+ for `mygo`):
 
 ```bash
 cargo run --release -- --samples 60 --json results/cross-framework.json

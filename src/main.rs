@@ -1,9 +1,8 @@
 //! Cross-platform, pure-CPU headless benchmark orchestrator.
 //!
-//! Builds and executes each framework adapter in `--release` under identical
-//! workloads (Stage 1 + Stage 2, zero GPU/VSync, shared `CountingAllocator`),
-//! reporting one primary metric (`median us/frame`) alongside driver-free
-//! Rust heap diagnostics.
+//! Builds and executes each framework adapter in release mode under identical
+//! workloads (Stage 1 + Stage 2, zero GPU/VSync), reporting one primary metric
+//! (`median us/frame`) alongside driver-free heap diagnostics.
 
 use std::{
     fs,
@@ -26,10 +25,11 @@ enum Framework {
     Xilem,
     Cranpose,
     Zgui,
+    Mygo,
 }
 
 impl Framework {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 10] = [
         Self::Tessera,
         Self::Gpui,
         Self::GpuiFast,
@@ -39,6 +39,7 @@ impl Framework {
         Self::Xilem,
         Self::Cranpose,
         Self::Zgui,
+        Self::Mygo,
     ];
 
     const fn dir_name(self) -> &'static str {
@@ -52,6 +53,7 @@ impl Framework {
             Self::Xilem => "xilem",
             Self::Cranpose => "cranpose",
             Self::Zgui => "zgui",
+            Self::Mygo => "mygo",
         }
     }
 
@@ -66,14 +68,28 @@ impl Framework {
             Self::Xilem => "bench-xilem",
             Self::Cranpose => "bench-cranpose",
             Self::Zgui => "bench-zgui",
+            Self::Mygo => "bench-mygo",
         }
+    }
+
+    const fn is_go(self) -> bool {
+        matches!(self, Self::Mygo)
+    }
+
+    fn exe_path(self, target_dir: &Path) -> PathBuf {
+        let exe_name = if cfg!(windows) {
+            format!("{}.exe", self.bin_name())
+        } else {
+            self.bin_name().to_owned()
+        };
+        target_dir.join("release").join(exe_name)
     }
 }
 
 #[derive(Debug, Parser)]
 #[command(name = "tessera-benchmark", about)]
 struct Cli {
-    /// Frameworks to run (defaults to all 9).
+    /// Frameworks to run (defaults to all 10).
     #[arg(long = "framework", value_enum)]
     frameworks: Vec<Framework>,
 
@@ -101,7 +117,7 @@ struct Cli {
     #[arg(long, default_value_t = DEFAULT_HEIGHT)]
     height: u32,
 
-    /// Skip `cargo build --release` when binaries are already built.
+    /// Skip building adapters when binaries are already built.
     #[arg(long)]
     skip_build: bool,
 
@@ -141,8 +157,12 @@ fn main() {
     for fw in frameworks {
         let fw_dir = repo_root.join("frameworks").join(fw.dir_name());
         if !cli.skip_build {
-            eprintln!("==> Building {} (--release)...", fw.dir_name());
-            build_framework(&fw_dir, &target_dir);
+            if fw.is_go() {
+                eprintln!("==> Building {} (go build)...", fw.dir_name());
+            } else {
+                eprintln!("==> Building {} (--release)...", fw.dir_name());
+            }
+            build_framework(fw, &fw_dir, &target_dir);
         }
         eprintln!("==> Running {}...", fw.dir_name());
         let report = run_framework(fw, &target_dir, &cli, &scenarios);
@@ -174,7 +194,24 @@ fn main() {
     }
 }
 
-fn build_framework(fw_dir: &Path, target_dir: &Path) {
+fn build_framework(fw: Framework, fw_dir: &Path, target_dir: &Path) {
+    if fw.is_go() {
+        let out_bin = fw.exe_path(target_dir);
+        if let Some(parent) = out_bin.parent() {
+            fs::create_dir_all(parent).expect("failed to create release output directory");
+        }
+        let status = Command::new("go")
+            .arg("build")
+            .arg("-o")
+            .arg(&out_bin)
+            .arg(".")
+            .current_dir(fw_dir)
+            .status()
+            .expect("failed to spawn go build (ensure Go 1.27+ is on PATH)");
+        assert!(status.success(), "go build failed in {}", fw_dir.display());
+        return;
+    }
+
     let status = Command::new("cargo")
         .arg("build")
         .arg("--release")
@@ -195,12 +232,7 @@ fn run_framework(
     cli: &Cli,
     scenarios: &[Scenario],
 ) -> FrameworkReport {
-    let exe_name = if cfg!(windows) {
-        format!("{}.exe", fw.bin_name())
-    } else {
-        fw.bin_name().to_owned()
-    };
-    let bin = target_dir.join("release").join(exe_name);
+    let bin = fw.exe_path(target_dir);
     let mut cmd = Command::new(&bin);
     cmd.arg("--warmup-frames")
         .arg(cli.warmup_frames.to_string())
